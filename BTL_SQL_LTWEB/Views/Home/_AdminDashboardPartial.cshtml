@@ -1,0 +1,305 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.DashboardViewModel
+
+<!-- 1. TIÊU ĐỀ TRANG VÀ THANH CÔNG CỤ (ADMIN ĐOÀN - HỘI) -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1 utc-page-title">
+            <i class="bi bi-speedometer2 me-2 text-warning"></i>Dashboard Thống Kê & Điều Hành Toàn Trường
+        </h2>
+        <p class="text-muted mb-0 small">
+            Hệ thống quản lý, giám sát và phân tích hoạt động Câu lạc bộ / Đội / Nhóm UTC2 (Dành cho Ban Thường vụ Đoàn - Ban Thư ký Hội)
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-white text-dark border px-3 py-2 shadow-sm d-flex align-items-center gap-2">
+            <i class="bi bi-calendar3 text-primary"></i>
+            <span class="fw-semibold">@Model.NgayHienTai</span>
+        </span>
+        <a asp-controller="Activity" asp-action="Create" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-plus-circle"></i>
+            <span>Tạo sự kiện mới</span>
+        </a>
+    </div>
+</div>
+
+<!-- 2. HÀNG THẺ KPI CHIẾN LƯỢC TOÀN TRƯỜNG -->
+<div class="row g-3 mb-4">
+    <!-- KPI 1: Tổng số CLB / Đội / Nhóm -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">CLB Đang Hoạt Động</div>
+                <div class="utc-kpi-value text-primary">@Model.TongSoCLB</div>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-check-circle-fill text-success me-1"></i>Đoàn - Hội phê duyệt
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-blue">
+                <i class="bi bi-people-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI 2: Lượt thành viên hoạt động -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">LƯỢT THÀNH VIÊN HOẠT ĐỘNG</div>
+                <div class="utc-kpi-value text-success">@Model.LuotThanhVien.ToString("N0")</div>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-person-fill-check text-success me-1"></i>@Model.SinhVienThucTe sinh viên chính thức (3 bạn tham gia đa CLB)
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-emerald">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI 3: Sự kiện trong kỳ -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">Sự Kiện Đã Tổ Chức</div>
+                <div class="utc-kpi-value text-warning">@Model.TongSuKien</div>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-calendar2-check-fill text-warning me-1"></i>Học kỳ 1 • 2026
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-amber">
+                <i class="bi bi-calendar-event-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI 4: Tổng kinh phí giải ngân -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">Kinh Phí Đã Giải Ngân</div>
+                <div class="utc-kpi-value" style="color: var(--utc-primary);">
+                    @string.Format("{0:N0} đ", Model.TongKinhPhiGiaiNgan)
+                </div>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-cash-coin text-primary me-1"></i>Kinh phí thực tế
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-purple">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. KHU VỰC BIỂU ĐỒ TRỰC QUAN HÓA TOÀN TRƯỜNG (CHART.JS) -->
+<div class="row g-3 mb-4">
+    <!-- Biểu đồ 1: Cơ cấu loại hình tổ chức (Doughnut Chart) -->
+    <div class="col-lg-5">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pie-chart-fill" style="color: var(--utc-primary);"></i>
+                    <span>Cơ Cấu Loại Hình Tổ Chức</span>
+                </span>
+                <span class="badge bg-light text-muted border">Tỷ lệ %</span>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div class="utc-chart-container">
+                    <canvas id="chartClubCategory" 
+                            data-labels="@Model.ClubCategoryLabelsJson" 
+                            data-values="@Model.ClubCategoryValuesJson"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ 2: Top 5 CLB theo thành viên và ngân sách (Bar Chart) -->
+    <div class="col-lg-7">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-bar-chart-line-fill text-warning"></i>
+                    <span>Top 5 CLB / Đội / Nhóm Nổi Bật</span>
+                </span>
+                <span class="badge bg-light text-muted border">Quy mô & Kinh phí</span>
+            </div>
+            <div class="card-body">
+                <div class="utc-chart-container">
+                    <canvas id="chartTopClubs" 
+                            data-labels="@Model.TopClubLabelsJson" 
+                            data-members="@Model.TopClubMembersJson" 
+                            data-budgets="@Model.TopClubBudgetsJson"
+                            data-show-budget="true"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. KHU VỰC TIẾN ĐỘ SỰ KIỆN & LỊCH SINH HOẠT HÔM NAY -->
+<div class="row g-3">
+    <!-- Bảng 1: Sự kiện sắp diễn ra & chờ duyệt -->
+    <div class="col-lg-6">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar2-week-fill text-primary"></i>
+                    <span>Sự Kiện Sắp Diễn Ra & Chờ Duyệt</span>
+                </span>
+                <a asp-controller="Activity" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                    Xem tất cả <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.UpcomingEvents.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Tên sự kiện</th>
+                                    <th>Thời gian</th>
+                                    <th>Địa điểm</th>
+                                    <th class="text-center pe-3">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ev in Model.UpcomingEvents)
+                                {
+                                    <tr>
+                                        <td class="ps-3">
+                                            <div class="fw-semibold text-truncate" style="max-width: 200px;" title="@ev.TenHD">
+                                                @ev.TenHD
+                                            </div>
+                                            <small class="text-muted">@ev.LoaiHD</small>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-semibold">@ev.NgayBatDau.ToString("dd/MM/yyyy")</div>
+                                            <small class="text-muted">đến @ev.NgayKetThuc.ToString("dd/MM/yyyy")</small>
+                                        </td>
+                                        <td>
+                                            <span class="small text-truncate d-inline-block" style="max-width: 140px;" title="@ev.DiaDiem">
+                                                <i class="bi bi-geo-alt me-1 text-danger"></i>@ev.DiaDiem
+                                            </span>
+                                        </td>
+                                        <td class="text-center pe-3">
+                                            @if (ev.CanQuyetToan)
+                                            {
+                                                <span class="badge bg-warning text-dark border border-warning" title="Sự kiện đã kết thúc nhưng chưa quyết toán ngân sách thực tế">
+                                                    <i class="bi bi-clock-history me-1"></i>Chờ quyết toán
+                                                </span>
+                                            }
+                                            else if (ev.TrangThai == "Chờ duyệt")
+                                            {
+                                                <a asp-controller="Activity" asp-action="Index" class="badge bg-warning-subtle text-warning border border-warning text-decoration-none" title="Bấm để phê duyệt sự kiện">
+                                                    <i class="bi bi-hourglass-split me-1"></i>Chờ duyệt
+                                                </a>
+                                            }
+                                            else if (ev.TrangThai == "Đã duyệt")
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                    Đã duyệt
+                                                </span>
+                                            }
+                                            else if (ev.TrangThai == "Sắp diễn ra")
+                                            {
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle">
+                                                    Sắp diễn ra
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                                    @ev.TrangThaiHienThi
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                        <span>Chưa có sự kiện nào sắp tới được ghi nhận.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng 2: Lịch sinh hoạt hôm nay hoặc tiêu biểu -->
+    <div class="col-lg-6">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-clock-history text-success"></i>
+                    <span>@(Model.CoLichHomNay ? $"Lịch Sinh Hoạt Hôm Nay ({Model.ThuHienTai})" : "Lịch Sinh Hoạt Tiêu Biểu Trong Tuần")</span>
+                </span>
+                <a asp-controller="Schedule" asp-action="Index" class="btn btn-sm btn-outline-success">
+                    Xem thời khóa biểu <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.TodaySchedules.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">CLB / Đội / Nhóm</th>
+                                    <th>Khung giờ</th>
+                                    <th>Địa điểm</th>
+                                    <th class="pe-3">Phụ trách</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sc in Model.TodaySchedules)
+                                {
+                                    <tr>
+                                        <td class="ps-3">
+                                            <div class="fw-semibold text-truncate" style="max-width: 180px;" title="@sc.TenCLB">
+                                                @sc.TenCLB
+                                            </div>
+                                            <span class="badge bg-light text-dark border small">@sc.PhanLoai</span>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-bold text-primary">
+                                                @sc.ThoiGianBatDau.ToString(@"hh\:mm") - @sc.ThoiGianKetThuc.ToString(@"hh\:mm")
+                                            </div>
+                                            <small class="text-muted">@sc.ThuTrongTuan</small>
+                                        </td>
+                                        <td>
+                                            <span class="small text-truncate d-inline-block" style="max-width: 140px;" title="@sc.DiaDiem">
+                                                <i class="bi bi-building me-1 text-muted"></i>@sc.DiaDiem
+                                            </span>
+                                        </td>
+                                        <td class="pe-3">
+                                            <div class="small fw-semibold text-truncate" style="max-width: 140px;" title="@sc.CanBoPhuTrach">
+                                                @sc.CanBoPhuTrach
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(sc.SDTCanBo))
+                                            {
+                                                <small class="text-muted"><i class="bi bi-telephone me-1"></i>@sc.SDTCanBo</small>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-calendar-check fs-2 d-block mb-2"></i>
+                        <span>Không có lịch sinh hoạt nào trong ngày hôm nay.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

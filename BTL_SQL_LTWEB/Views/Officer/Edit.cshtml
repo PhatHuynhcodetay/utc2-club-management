@@ -1,0 +1,120 @@
+@model BTL_SQL_LTWEB.Models.Entities.CanBo
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Thông Tin Cán Bộ";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <!-- TIÊU ĐỀ TRANG -->
+        <div class="d-flex align-items-center mb-4">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-3" title="Quay lại danh sách">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h3 class="fw-bold mb-0" style="color: var(--utc-primary);">
+                    <i class="bi bi-pencil-square me-2" style="color: var(--utc-accent);"></i>Chỉnh Sửa Cán Bộ: @Model.HoTen
+                </h3>
+                <small class="text-muted">Cập nhật thông tin chức vụ, đơn vị công tác và liên hệ của cán bộ</small>
+            </div>
+        </div>
+
+        <!-- THẺ FORM NHẬP LIỆU -->
+        <div class="card utc-card shadow-sm">
+            <div class="utc-card-header bg-light">
+                <h5 class="mb-0 fs-6 fw-bold text-primary">
+                    <i class="bi bi-card-text me-2"></i>Biểu mẫu cập nhật cán bộ
+                </h5>
+                <span class="badge bg-secondary font-monospace">Mã CB: @Model.MaCB</span>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" asp-route-id="@Model.MaCB" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                    <!-- MÃ CÁN BỘ (KHÓA CHÍNH - KHÔNG CHO PHÉP ĐỔI) -->
+                    <div class="mb-3">
+                        <label asp-for="MaCB" class="form-label fw-bold">Mã Cán Bộ</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                            <input asp-for="MaCB" class="form-control bg-light font-monospace" readonly />
+                        </div>
+                        <div class="form-text text-muted">Mã cán bộ là khóa chính không thể chỉnh sửa.</div>
+                    </div>
+
+                    <!-- HỌ VÀ TÊN -->
+                    <div class="mb-3">
+                        <label asp-for="HoTen" class="form-label fw-bold">
+                            Họ và Tên Cán Bộ <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted">
+                                <i class="bi bi-person-vcard"></i>
+                            </span>
+                            <input asp-for="HoTen" class="form-control" 
+                                   placeholder="Ví dụ: Nguyễn Văn A" maxlength="100" />
+                        </div>
+                        <span asp-validation-for="HoTen" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <!-- CHỨC VỤ VÀ ĐƠN VỊ -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="ChucVu" class="form-label fw-bold">Chức Vụ</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">
+                                    <i class="bi bi-briefcase"></i>
+                                </span>
+                                <input asp-for="ChucVu" class="form-control" 
+                                       placeholder="Ví dụ: Bí thư Đoàn trường..." maxlength="50" />
+                            </div>
+                            <span asp-validation-for="ChucVu" class="text-danger small d-block mt-1"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="DonVi" class="form-label fw-bold">Đơn Vị Công Tác</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">
+                                    <i class="bi bi-building"></i>
+                                </span>
+                                <input asp-for="DonVi" class="form-control" 
+                                       placeholder="Ví dụ: Đoàn Thanh Niên, Hội Sinh viên..." maxlength="100" />
+                            </div>
+                            <span asp-validation-for="DonVi" class="text-danger small d-block mt-1"></span>
+                        </div>
+                    </div>
+
+                    <!-- SỐ ĐIỆN THOẠI -->
+                    <div class="mb-4">
+                        <label asp-for="SDT" class="form-label fw-bold">Số Điện Thoại</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted">
+                                <i class="bi bi-telephone"></i>
+                            </span>
+                            <input asp-for="SDT" class="form-control" 
+                                   placeholder="Ví dụ: 0912345678" maxlength="15" />
+                        </div>
+                        <span asp-validation-for="SDT" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <!-- NÚT HÀNH ĐỘNG -->
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                            <i class="bi bi-x-circle me-1"></i>Hủy Bỏ
+                        </a>
+                        <button type="submit" class="btn btn-utc-primary px-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>Cập Nhật Thông Tin
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

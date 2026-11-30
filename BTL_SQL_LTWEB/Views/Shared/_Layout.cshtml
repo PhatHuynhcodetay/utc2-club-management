@@ -1,0 +1,357 @@
+@using System.Security.Claims
+@{
+    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole("ADMIN");
+    bool isChuNhiem = User.IsInRole("CHU_NHIEM");
+    bool isSinhVien = User.IsInRole("SINH_VIEN");
+    bool isManager = isAdmin || isChuNhiem;
+    string displayName = isAuthenticated
+        ? (User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity?.Name ?? "Người dùng")
+        : "Khách tham quan";
+    string userMaClb = User.FindFirst("MaCLB")?.Value ?? string.Empty;
+    string userMaSv = User.FindFirst("MaSV")?.Value ?? string.Empty;
+    string roleSubtitle = isAdmin
+        ? "Admin Đoàn TN - Hội SV"
+        : isChuNhiem
+            ? $"Ban Chủ Nhiệm ({userMaClb})"
+            : isSinhVien
+                ? $"Sinh viên ({userMaSv})"
+                : "Chế độ Xem công khai";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(isManager ? $"{ViewData["Title"]} - Quản Lý CLB/Đội/Nhóm UTC2" : $"{ViewData["Title"]}")</title>
+    
+    <!-- Google Fonts: Be Vietnam Pro hỗ trợ tiếng Việt tối ưu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 & Bootstrap Icons -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    
+    <!-- Custom Style chuẩn nhận diện UTC2 -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- 1. TOP NAVBAR / HEADER CHUẨN UTC2 -->
+    <header class="utc-topbar">
+        <button id="sidebarToggle" class="utc-sidebar-toggle-btn" type="button" title="Thu gọn / Mở rộng menu">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <a class="utc-brand" asp-area="" asp-controller="Home" asp-action="Index">
+            <img src="~/images/logo-utc2.png" alt="Logo UTC2" class="utc-brand-logo" />
+            <div class="utc-brand-text">
+                <span class="utc-sub-title">ĐH Giao thông Vận tải - Phân hiệu tại TP.HCM</span>
+                <span class="utc-main-title">@(isManager ? "QUẢN LÝ CLB - ĐỘI - NHÓM UTC2" : "CỔNG THÔNG TIN CLB - ĐỘI - NHÓM UTC2")</span>
+            </div>
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-2 gap-lg-3">
+            @if (!isAuthenticated)
+            {
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-light bg-opacity-10 text-white border border-light border-opacity-25 px-2 py-1 d-none d-sm-inline-flex align-items-center gap-1">
+                        <i class="bi bi-person"></i>Khách tham quan
+                    </span>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-warning text-dark fw-semibold px-3 rounded-pill shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="dropdown">
+                    <a href="#" class="utc-user-profile dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="utc-avatar-badge">
+                            <i class="bi @(isAdmin ? "bi-person-gear" : isChuNhiem ? "bi-award" : "bi-person-fill")"></i>
+                        </div>
+                        <div class="d-none d-sm-block text-start">
+                            <div class="fw-bold text-white small">@displayName</div>
+                            <div class="utc-user-role-subtitle">@roleSubtitle</div>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li class="px-3 py-2">
+                            <div class="fw-bold text-dark small">@displayName</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">@roleSubtitle</div>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item" asp-controller="Manage" asp-action="ChangePassword">
+                                <i class="bi bi-key me-2 text-warning"></i>Đổi mật khẩu
+                            </a>
+                        </li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </header>
+
+    <!-- Overlay khi mở Sidebar trên Mobile -->
+    <div id="sidebarOverlay" class="utc-sidebar-overlay"></div>
+
+    <div class="utc-app-wrapper">
+        <!-- 2. SIDEBAR NAVIGATION (PHÂN QUYỀN THEO VAI TRÒ) -->
+        <aside id="sidebar" class="utc-sidebar">
+            <ul class="utc-sidebar-nav">
+                <li class="utc-nav-category">@(isManager ? "TỔNG QUAN" : "KHÁM PHÁ")</li>
+                <li class="utc-nav-item">
+                    <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" 
+                       asp-controller="Home" asp-action="Index">
+                        <i class="bi @(isManager ? "bi-speedometer2" : "bi-house-door-fill")"></i>
+                        <span>@(isManager ? "Dashboard Thống kê" : "Trang chủ")</span>
+                    </a>
+                </li>
+
+                <li class="utc-nav-category">@(isManager ? "QUẢN LÝ TỔ CHỨC" : "CỘNG ĐỒNG CLB")</li>
+                <li class="utc-nav-item">
+                    <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Club" ? "active" : "")" 
+                       asp-controller="Club" asp-action="Index">
+                        <i class="bi bi-people-fill"></i>
+                        <span>@(isManager ? "CLB / Đội / Nhóm" : "Danh sách CLB / Đội / Nhóm")</span>
+                    </a>
+                </li>
+                <li class="utc-nav-item">
+                    <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Schedule" ? "active" : "")" 
+                       asp-controller="Schedule" asp-action="Index">
+                        <i class="bi bi-calendar3-week"></i>
+                        <span>@(isManager ? "Lịch sinh hoạt tuần" : "Lịch sinh hoạt chung")</span>
+                    </a>
+                </li>
+                @if (isAdmin)
+                {
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Officer" ? "active" : "")" 
+                           asp-controller="Officer" asp-action="Index">
+                            <i class="bi bi-person-badge-fill"></i>
+                            <span>Cán bộ phụ trách</span>
+                        </a>
+                    </li>
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AccountManagement" ? "active" : "")" 
+                           asp-controller="AccountManagement" asp-action="Index">
+                            <i class="bi bi-shield-lock-fill"></i>
+                            <span>Quản lý Tài khoản</span>
+                        </a>
+                    </li>
+                }
+
+                @if (isManager)
+                {
+                    <li class="utc-nav-category">SINH VIÊN & THÀNH VIÊN</li>
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" ? "active" : "")" 
+                           asp-controller="Student" asp-action="Index">
+                            <i class="bi bi-mortarboard-fill"></i>
+                            <span>Hồ sơ Sinh viên</span>
+                        </a>
+                    </li>
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ClubMember" ? "active" : "")" 
+                           asp-controller="ClubMember" asp-action="Index">
+                            <i class="bi bi-person-lines-fill"></i>
+                            <span>Thành viên chi tiết</span>
+                        </a>
+                    </li>
+                }
+                else if (isSinhVien)
+                {
+                    string targetMaSv = !string.IsNullOrWhiteSpace(userMaSv) ? userMaSv : "6551071062";
+                    <li class="utc-nav-category">CÁ NHÂN</li>
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" && ViewContext.RouteData.Values["action"]?.ToString() == "Details" ? "active" : "")" 
+                           asp-controller="Student" asp-action="Details" asp-route-id="@targetMaSv">
+                            <i class="bi bi-person-vcard-fill"></i>
+                            <span>Hồ sơ cá nhân của tôi</span>
+                        </a>
+                    </li>
+                }
+
+                <li class="utc-nav-category">HOẠT ĐỘNG & SỰ KIỆN</li>
+                <li class="utc-nav-item">
+                    <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Activity" ? "active" : "")" 
+                       asp-controller="Activity" asp-action="Index">
+                        <i class="bi bi-calendar-event-fill"></i>
+                        <span>@(isManager ? "Kế hoạch Hoạt động" : "Sự kiện & Hoạt động")</span>
+                    </a>
+                </li>
+                @if (isManager)
+                {
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" ? "active" : "")" 
+                           asp-controller="Attendance" asp-action="Index">
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Điểm danh Sự kiện</span>
+                        </a>
+                    </li>
+                }
+
+                <li class="utc-nav-category">@(isManager ? "THI ĐUA & BÁO CÁO" : "VINH DANH & THÀNH TÍCH")</li>
+                <li class="utc-nav-item">
+                    <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "RewardDiscipline" ? "active" : "")" 
+                       asp-controller="RewardDiscipline" asp-action="Index">
+                        <i class="bi bi-award-fill"></i>
+                        <span>@(isManager ? "Khen thưởng - Kỷ luật" : "Bảng vàng Vinh danh")</span>
+                    </a>
+                </li>
+                @if (isManager)
+                {
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Report" ? "active" : "")" 
+                           asp-controller="Report" asp-action="Index">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                            <span>Báo cáo Tổng kết CLB</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </aside>
+
+        <!-- 3. MAIN CONTENT CONTAINER -->
+        <main class="utc-main-content">
+            <div class="utc-page-body">
+                <!-- Khu vực hiển thị thông báo phản hồi (TempData Alerts) -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show utc-alert" role="alert">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <div class="flex-grow-1">@TempData["SuccessMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show utc-alert" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                        <div class="flex-grow-1">@TempData["ErrorMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["WarningMessage"] != null)
+                {
+                    <div class="alert alert-warning alert-dismissible fade show utc-alert" role="alert">
+                        <i class="bi bi-exclamation-circle-fill text-warning"></i>
+                        <div class="flex-grow-1">@TempData["WarningMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["InfoMessage"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show utc-alert" role="alert">
+                        <i class="bi bi-info-circle-fill text-info"></i>
+                        <div class="flex-grow-1">@TempData["InfoMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+
+            <!-- 4. FOOTER CHUẨN NHẬN DIỆN WEB TRƯỜNG UTC2 -->
+            <footer class="utc-footer">
+                <!-- Hàng 1: Logo, Tên trường, Địa chỉ và Số điện thoại liên hệ các phòng ban -->
+                <div class="row align-items-start gy-3">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="~/images/logo-utc2.png" alt="Logo UTC2" class="utc-footer-logo" />
+                            <div>
+                                <div class="utc-footer-school-title">TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI</div>
+                                <div class="utc-footer-school-sub">PHÂN HIỆU TẠI TP. HỒ CHÍ MINH</div>
+                            </div>
+                        </div>
+                        <div class="utc-footer-address">
+                            450-451 Lê Văn Việt, Phường Tăng Nhơn Phú, TP.Hồ Chí Minh
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-6">
+                        <div class="utc-footer-heading">Tổ chức hành chính</div>
+                        <div class="utc-footer-phone">(028).3896.2018</div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-6">
+                        <div class="utc-footer-heading">Tuyển sinh</div>
+                        <div class="utc-footer-phone">(028).3896.2819</div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-6">
+                        <div class="utc-footer-heading">Chăm sóc người học</div>
+                        <div class="utc-footer-phone">(028).3736.0564</div>
+                    </div>
+                </div>
+
+                <hr class="utc-footer-divider" />
+
+                <!-- Hàng 2: Huy hiệu đảm bảo chất lượng, Cổng tuyển sinh, Mạng xã hội & Truy cập nhanh -->
+                <div class="row align-items-start gy-3">
+                    <div class="col-lg-4 col-md-6 d-flex align-items-center">
+                        <a href="https://utc2.edu.vn" target="_blank" rel="noopener" class="utc-footer-badge" title="Chứng nhận chuẩn quốc tế D-U-N-S">
+                            <span class="utc-footer-badge-title">DUN &amp; BRADSTREET</span>
+                            <i class="bi bi-patch-check-fill fs-5 text-warning my-1"></i>
+                            <span class="utc-footer-badge-sub">Click Here</span>
+                        </a>
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-6">
+                        <div class="utc-footer-heading">Tuyển sinh</div>
+                        <ul class="utc-footer-links">
+                            <li><a href="https://tuyensinh.utc2.edu.vn" target="_blank" rel="noopener">Đại học chính quy</a></li>
+                            <li><a href="https://sdh.utc2.edu.vn" target="_blank" rel="noopener">Sau đại học</a></li>
+                            <li><a href="https://utc2.edu.vn" target="_blank" rel="noopener">Bằng hai - Liên thông - VHVL</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-6">
+                        <div class="utc-footer-heading">Follow us</div>
+                        <ul class="utc-footer-links">
+                            <li><a href="https://youtube.com" target="_blank" rel="noopener" class="utc-footer-social-link"><i class="bi bi-youtube text-danger"></i> Youtube</a></li>
+                            <li><a href="https://instagram.com" target="_blank" rel="noopener" class="utc-footer-social-link"><i class="bi bi-instagram text-warning"></i> Instagram</a></li>
+                            <li><a href="https://tiktok.com" target="_blank" rel="noopener" class="utc-footer-social-link"><i class="bi bi-tiktok text-light"></i> Tiktok</a></li>
+                            <li><a href="https://facebook.com" target="_blank" rel="noopener" class="utc-footer-social-link"><i class="bi bi-facebook text-primary"></i> Facebook</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-12">
+                        <div class="utc-footer-heading">Truy cập nhanh</div>
+                        <ul class="utc-footer-links">
+                            <li><a href="https://utc2.edu.vn" target="_blank" rel="noopener">Trung tâm Đào tạo thực hành và Chuyển giao Công nghệ GTVT</a></li>
+                            <li><a href="https://utc2.edu.vn" target="_blank" rel="noopener">Tin tức sự kiện</a></li>
+                            <li><a href="https://utc2.edu.vn" target="_blank" rel="noopener">Đời sống sinh viên</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <hr class="utc-footer-divider" />
+
+                <!-- Hàng 3: Bản quyền và Điều kiện / Chính sách bảo mật -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 utc-footer-bottom">
+                    <div>
+                        Bản quyền thuộc về Phân hiệu Trường Đại học GTVT tại TP. Hồ Chí Minh
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <a asp-controller="Home" asp-action="Privacy">Điều kiện</a>
+                        <a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts chuẩn (Toàn bộ logic tương tác nằm trong site.js) -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

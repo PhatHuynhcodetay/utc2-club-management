@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card utc-card border-0 shadow text-center p-4">
+            <div class="card-body">
+                <div class="utc-denied-icon mx-auto mb-3">
+                    <i class="bi bi-shield-exclamation display-5 text-danger"></i>
+                </div>
+                <h3 class="fw-bold text-danger mb-2">Truy Cập Bị Từ Chối (403)</h3>
+                <p class="text-muted mb-4">
+                    Vai trò hiện tại của bạn không có quyền thực hiện chức năng hoặc truy cập dữ liệu ngoài phạm vi được cấp phép.
+                </p>
+
+                <div class="alert alert-light border text-start small mb-4">
+                    <div><strong>Tài khoản hiện tại:</strong> @(User.Identity?.IsAuthenticated == true ? (User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity.Name) : "Khách tham quan")</div>
+                    <div><strong>Vai trò:</strong> @(User.IsInRole("ADMIN") ? "Admin Đoàn - Hội" : User.IsInRole("CHU_NHIEM") ? $"Ban Chủ Nhiệm ({User.FindFirst("MaCLB")?.Value})" : "Sinh viên / Khách")</div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-utc-navy">
+                        <i class="bi bi-house-door-fill me-1"></i>Về Trang chủ
+                    </a>
+                    @if (Configuration.GetValue<bool>("DemoMode"))
+                    {
+                        <a asp-controller="Account" asp-action="QuickSwitch" asp-route-role="ADMIN" class="btn btn-outline-primary">
+                            <i class="bi bi-person-gear me-1"></i>Chuyển sang Admin Đoàn - Hội
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

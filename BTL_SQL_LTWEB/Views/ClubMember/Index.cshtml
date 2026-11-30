@@ -1,0 +1,413 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.ClubMemberFilterViewModel
+
+@{
+    ViewData["Title"] = "Danh Sách Thành Viên Chi Tiết";
+}
+
+<div class="container-fluid px-0">
+    <!-- Tiêu đề và Thống kê tổng quan -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                    <i class="bi bi-person-lines-fill text-primary me-2"></i>Danh Sách Thành Viên Chi Tiết
+                </h1>
+                <span class="badge bg-primary rounded-pill fs-6 px-3 py-2">
+                    @Model.ActiveCount thành viên đang hoạt động
+                </span>
+                <span class="badge bg-secondary rounded-pill fs-6 px-3 py-2 ms-1">
+                    Tổng @Model.TotalCount hồ sơ (gồm cả đã nghỉ)
+                </span>
+            </div>
+            <p class="text-muted small mb-0 mt-1">
+                Theo dõi hồ sơ tham gia, chức vụ đương nhiệm và xếp loại hoạt động của sinh viên trong các CLB/Đội/Nhóm UTC2
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <!-- Thống kê nhanh theo trạng thái -->
+            <div class="d-none d-md-flex align-items-center gap-2 bg-light border rounded px-3 py-2 shadow-sm">
+                <div class="text-center px-2 border-end">
+                    <div class="text-muted" style="font-size: 0.75rem;">Đang tham gia</div>
+                    <div class="fw-bold text-success fs-6">@Model.ActiveCount</div>
+                </div>
+                <div class="text-center px-2">
+                    <div class="text-muted" style="font-size: 0.75rem;">Ban chủ nhiệm</div>
+                    <div class="fw-bold text-primary fs-6">@Model.LeaderCount</div>
+                </div>
+            </div>
+
+            <!-- Nút Tiếp nhận thành viên mới -->
+            <a asp-action="Create" class="btn btn-warning btn-sm d-flex align-items-center gap-1 shadow-sm fw-semibold text-dark">
+                <i class="bi bi-person-plus-fill"></i>
+                <span>Tiếp nhận thành viên</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Thanh bộ lọc dữ liệu đa chiều -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-3">
+            <form method="get" asp-action="Index" class="row g-2 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">
+                        <i class="bi bi-people me-1"></i>Câu lạc bộ / Đội / Nhóm
+                    </label>
+                    <select name="maClb" class="form-select form-select-sm" asp-items="Model.ClubList">
+                        <option value="">-- Tất cả CLB / Đội / Nhóm --</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label small fw-semibold text-secondary mb-1">
+                        <i class="bi bi-toggle-on me-1"></i>Trạng thái
+                    </label>
+                    <select name="trangThai" class="form-select form-select-sm" asp-items="Model.TrangThaiList">
+                        <option value="">-- Tất cả trạng thái --</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <label class="form-label small fw-semibold text-secondary mb-1">
+                        <i class="bi bi-star me-1"></i>Xếp loại
+                    </label>
+                    <select name="xepLoai" class="form-select form-select-sm" asp-items="Model.XepLoaiList">
+                        <option value="">-- Tất cả xếp loại --</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">
+                        <i class="bi bi-search me-1"></i>Tìm theo Mã SV hoặc Họ tên
+                    </label>
+                    <input type="text" name="keyword" value="@Model.Keyword" class="form-control form-control-sm" placeholder="Nhập mã SV, họ tên..." />
+                </div>
+
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    @if (!string.IsNullOrEmpty(Model.MaCLB) || !string.IsNullOrEmpty(Model.TrangThai) || !string.IsNullOrEmpty(Model.XepLoai) || !string.IsNullOrEmpty(Model.Keyword))
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Xóa bộ lọc">
+                            <i class="bi bi-x-circle me-1"></i>Đặt lại
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách thành viên chi tiết -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Members.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-person-x display-4 text-muted mb-3 d-block"></i>
+                    <h5 class="text-secondary">Không tìm thấy thành viên phù hợp</h5>
+                    <p class="text-muted small">
+                        Không có kết quả nào khớp với các điều kiện lọc hiện tại. Vui lòng thử tìm kiếm với tiêu chí khác.
+                    </p>
+                    <a asp-action="Index" class="btn btn-outline-primary btn-sm mt-2">
+                        <i class="bi bi-arrow-repeat me-1"></i>Xem tất cả thành viên
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3" style="width: 50px;">STT</th>
+                                <th>Sinh viên</th>
+                                <th>Tổ chức trực thuộc</th>
+                                <th>Chức vụ & Nhiệm kỳ</th>
+                                <th>Thời gian tham gia</th>
+                                <th class="text-center" style="width: 130px;">Trạng thái</th>
+                                <th class="text-center" style="width: 130px;">Xếp loại</th>
+                                <th class="text-end pe-3" style="width: 140px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int stt = 1;
+                            }
+                            @foreach (var item in Model.Members)
+                            {
+                                <tr>
+                                    <td class="ps-3 text-muted small fw-semibold">@(stt++)</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; min-width: 38px;">
+                                                @(string.IsNullOrEmpty(item.HoTenSV) ? "S" : item.HoTenSV.Substring(item.HoTenSV.LastIndexOf(' ') + 1)[0].ToString())
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-gray-900">@item.HoTenSV</div>
+                                                <div class="small text-muted d-flex gap-2">
+                                                    <span><i class="bi bi-person-vcard me-1"></i>@item.MaSV</span>
+                                                    <span>&bull;</span>
+                                                    <span>@item.MaLop</span>
+                                                    <span>&bull;</span>
+                                                    <span>@item.Phai</span>
+                                                </div>
+                                                @if (!string.IsNullOrEmpty(item.SDT) || !string.IsNullOrEmpty(item.Email))
+                                                {
+                                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                                        @if (!string.IsNullOrEmpty(item.SDT))
+                                                        {
+                                                            <span class="me-2"><i class="bi bi-telephone me-1"></i>@item.SDT</span>
+                                                        }
+                                                        @if (!string.IsNullOrEmpty(item.Email))
+                                                        {
+                                                            <span><i class="bi bi-envelope me-1"></i>@item.Email</span>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-primary">@item.TenCLB</div>
+                                        <div class="d-flex align-items-center gap-1 mt-1">
+                                            <span class="badge bg-light text-dark border" style="font-size: 0.7rem;">Mã: @item.MaCLB</span>
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.7rem;">@item.PhanLoai</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <span class="badge @item.ChucVuBadgeClass">
+                                                @item.ChucVuHienTai
+                                            </span>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(item.NhiemKy))
+                                        {
+                                            <div class="small text-muted mt-1">
+                                                <i class="bi bi-calendar3 me-1"></i>NK: @item.NhiemKy
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            <i class="bi bi-box-arrow-in-right text-success me-1"></i>@item.NgayGiaNhap.ToString("dd/MM/yyyy")
+                                        </div>
+                                        @if (item.NgayRoiDi.HasValue)
+                                        {
+                                            <div class="small text-muted mt-1">
+                                                <i class="bi bi-box-arrow-right text-danger me-1"></i>@item.NgayRoiDi.Value.ToString("dd/MM/yyyy")
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge @item.TrangThaiBadgeClass px-2 py-1">
+                                            @item.TrangThaiHoatDong
+                                        </span>
+                                        @if (item.TrangThaiHoatDong == "Đã nghỉ")
+                                        {
+                                            <i class="bi bi-info-circle-fill text-muted ms-1 leave-info-icon"
+                                               data-bs-toggle="tooltip"
+                                               data-bs-placement="top"
+                                               title="@item.LeaveTooltipText"
+                                               aria-label="Chi tiết lý do rời CLB"></i>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (!string.IsNullOrEmpty(item.XepLoai))
+                                        {
+                                            <span class="badge @item.XepLoaiBadgeClass px-2 py-1">
+                                                @item.XepLoai
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-muted border px-2 py-1">Chưa xếp loại</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group btn-group-sm">
+                                            <!-- Nút Bổ nhiệm (Task 3.4) -->
+                                            @if (item.TrangThaiHoatDong == "Đang tham gia")
+                                            {
+                                                <a asp-action="Appoint" 
+                                                   asp-route-maSV="@item.MaSV" 
+                                                   asp-route-maCLB="@item.MaCLB" 
+                                                   class="btn btn-outline-primary" 
+                                                   title="Bổ nhiệm Ban chủ nhiệm / Cán sự CLB">
+                                                    <i class="bi bi-award"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-outline-secondary" disabled title="Chỉ bổ nhiệm thành viên đang tham gia CLB">
+                                                    <i class="bi bi-award"></i>
+                                                </button>
+                                            }
+                                            <!-- Nút Cho rời CLB (Task 3.3) -->
+                                            @if (item.TrangThaiHoatDong == "Đang tham gia")
+                                            {
+                                                <button type="button" 
+                                                        class="btn btn-outline-danger btn-open-leave-club" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#leaveClubModal"
+                                                        data-masv="@item.MaSV"
+                                                        data-hoten="@item.HoTenSV"
+                                                        data-maclb="@item.MaCLB"
+                                                        data-tenclb="@item.TenCLB"
+                                                        data-ngaygianhap="@item.NgayGiaNhap.ToString("dd/MM/yyyy")"
+                                                        title="Cho sinh viên rời CLB">
+                                                    <i class="bi bi-person-dash"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" 
+                                                        class="btn btn-outline-secondary" 
+                                                        disabled 
+                                                        title="Sinh viên đã rời hoặc không trong trạng thái đang tham gia">
+                                                    <i class="bi bi-person-dash"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal xác nhận Cho thành viên Rời CLB -->
+<div class="modal fade" id="leaveClubModal" tabindex="-1" aria-labelledby="leaveClubModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="leaveClubModalLabel">
+                    <i class="bi bi-person-dash-fill me-2"></i>Xác nhận cho thành viên rời CLB
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" asp-action="Leave" id="leaveClubForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <!-- Card tóm tắt thông tin thành viên -->
+                    <div class="card border bg-light mb-3">
+                        <div class="card-body py-2 px-3">
+                            <div class="row g-2 small">
+                                <div class="col-md-6">
+                                    <span class="text-muted">Sinh viên:</span>
+                                    <strong id="leaveModalHoTen" class="text-primary ms-1"></strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted">MSSV:</span>
+                                    <strong id="leaveModalMaSvText" class="text-dark ms-1"></strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted">CLB / Đội / Nhóm:</span>
+                                    <strong id="leaveModalTenClb" class="text-danger ms-1"></strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted">Ngày gia nhập:</span>
+                                    <strong id="leaveModalNgayGiaNhap" class="text-dark ms-1"></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cụm chọn Hình thức rời CLB -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark mb-2">
+                            <i class="bi bi-diagram-3 me-1 text-primary"></i>Hình thức rời CLB <span class="text-danger">*</span>
+                        </label>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="leave-type-option d-flex align-items-start gap-2 p-3 border rounded h-100" for="leaveTypeVoluntary">
+                                    <input class="form-check-input mt-1 flex-shrink-0" type="radio" name="HinhThucRoi" id="leaveTypeVoluntary" value="Tự nguyện xin rút" checked />
+                                    <span>
+                                        <span class="d-block fw-semibold text-dark">Tự nguyện xin rút</span>
+                                        <span class="d-block small text-muted">Thành viên trình bày lý do cá nhân, BCN xác nhận.</span>
+                                    </span>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="leave-type-option d-flex align-items-start gap-2 p-3 border rounded h-100" for="leaveTypeForced">
+                                    <input class="form-check-input mt-1 flex-shrink-0" type="radio" name="HinhThucRoi" id="leaveTypeForced" value="Buộc thôi sinh hoạt" />
+                                    <span>
+                                        <span class="d-block fw-semibold text-danger">Buộc thôi sinh hoạt</span>
+                                        <span class="d-block small text-muted">Kỷ luật / vắng sinh hoạt nhiều buổi không phép.</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhãn chọn lý do nhanh (Quick Tags) -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary mb-2">
+                            <i class="bi bi-lightning-charge me-1 text-warning"></i>Chọn nhanh lý do gợi ý:
+                        </label>
+                        <div id="quickTagsVoluntary" class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm quick-tag-btn" data-reason="Bận lịch học tập & thi cử">Bận lịch học tập &amp; thi cử</button>
+                            <button type="button" class="btn btn-sm quick-tag-btn" data-reason="Lý do gia đình / cá nhân">Lý do gia đình / cá nhân</button>
+                            <button type="button" class="btn btn-sm quick-tag-btn" data-reason="Chuẩn bị tốt nghiệp">Chuẩn bị tốt nghiệp</button>
+                            <button type="button" class="btn btn-sm quick-tag-btn" data-reason="Trùng lịch làm thêm">Trùng lịch làm thêm</button>
+                        </div>
+                        <div id="quickTagsForced" class="d-flex flex-wrap gap-2 d-none">
+                            <button type="button" class="btn btn-sm quick-tag-btn quick-tag-forced" data-reason="Vắng sinh hoạt quá 3 buổi không phép">Vắng sinh hoạt quá 3 buổi không phép</button>
+                            <button type="button" class="btn btn-sm quick-tag-btn quick-tag-forced" data-reason="Vi phạm điều lệ & văn hóa CLB">Vi phạm điều lệ &amp; văn hóa CLB</button>
+                            <button type="button" class="btn btn-sm quick-tag-btn quick-tag-forced" data-reason="Không hoàn thành nhiệm vụ được giao">Không hoàn thành nhiệm vụ được giao</button>
+                        </div>
+                    </div>
+
+                    <!-- Lý do chi tiết -->
+                    <div class="mb-3">
+                        <label for="leaveModalLyDoRoi" class="form-label fw-semibold text-dark">
+                            <i class="bi bi-chat-left-text me-1 text-primary"></i>Lý do chi tiết / Căn cứ quyết định <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="LyDoRoi"
+                                  id="leaveModalLyDoRoi"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  required
+                                  placeholder="Nhập lý do cụ thể hoặc chọn nhanh gợi ý phía trên..."></textarea>
+                        <div class="form-text">Tối đa 500 ký tự. Bắt buộc ghi rõ lý do và căn cứ đối với trường hợp buộc thôi sinh hoạt.</div>
+                    </div>
+
+                    <!-- Người quyết định / phê duyệt -->
+                    <div class="mb-3">
+                        <label for="leaveModalNguoiQuyetDinh" class="form-label fw-semibold text-dark">
+                            <i class="bi bi-person-check me-1 text-primary"></i>Người phê duyệt / Ra quyết định
+                        </label>
+                        <input type="text"
+                               name="NguoiQuyetDinhRoi"
+                               id="leaveModalNguoiQuyetDinh"
+                               class="form-control"
+                               maxlength="100"
+                               value="Ban Chủ Nhiệm CLB"
+                               placeholder="Ví dụ: Ban Chủ Nhiệm CLB, Chủ nhiệm CLB, Cán bộ Đoàn..." />
+                    </div>
+
+                    <div class="small text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Hệ thống sẽ cập nhật trạng thái thành <strong>"Đã nghỉ"</strong>, chốt ngày rời đi là hôm nay, lưu vết lý do và tự động kết thúc chức vụ hiện tại (nếu có).
+                    </div>
+
+                    <input type="hidden" name="MaSV" id="leaveModalInputMaSv" value="" />
+                    <input type="hidden" name="MaCLB" id="leaveModalInputMaClb" value="" />
+                    <input type="hidden" name="HoTenSV" id="leaveModalInputHoTen" value="" />
+                    <input type="hidden" name="TenCLB" id="leaveModalInputTenClb" value="" />
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="bi bi-check-circle me-1"></i>Xác nhận rời CLB
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

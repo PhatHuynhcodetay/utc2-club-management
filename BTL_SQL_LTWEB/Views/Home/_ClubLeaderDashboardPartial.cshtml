@@ -1,0 +1,296 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.DashboardViewModel
+@{
+    var leader = Model.LeaderData;
+}
+
+<!-- 1. TIÊU ĐỀ TRANG VÀ THAO TÁC NHANH DÀNH CHO BAN CHỦ NHIỆM -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-warning text-dark fw-bold px-2 py-1">
+                <i class="bi bi-shield-lock-fill me-1"></i>PORTAL BAN CHỦ NHIỆM
+            </span>
+            <span class="badge bg-light text-muted border">Mã CLB: @leader.MaCLB</span>
+        </div>
+        <h2 class="fw-bold mb-1 utc-page-title">
+            <i class="bi bi-music-note-beamed me-2" style="color: var(--utc-accent);"></i>Không Gian Điều Hành: @leader.TenCLB
+        </h2>
+        <p class="text-muted mb-0 small">
+            Quản trị thành viên, tổ chức sự kiện chuyên môn và theo dõi hoạt động nội bộ CLB
+        </p>
+    </div>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        <a asp-controller="ClubMember" asp-action="Create" class="btn btn-warning text-dark fw-semibold d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Tiếp nhận thành viên</span>
+        </a>
+        <a asp-controller="Activity" asp-action="Create" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-calendar-plus-fill"></i>
+            <span>Lập kế hoạch sự kiện</span>
+        </a>
+    </div>
+</div>
+
+<!-- 2. HÀNG THẺ KPI NỘI BỘ CLB -->
+<div class="row g-3 mb-4">
+    <!-- KPI 1: Thành viên đang hoạt động của CLB -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">Thành Viên Hoạt Động</div>
+                <div class="utc-kpi-value text-primary">@leader.ThanhVienDangHoatDong</div>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-people me-1 text-primary"></i>Tổng @leader.TongHoSoLichSu hồ sơ lịch sử
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-blue">
+                <i class="bi bi-person-lines-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI 2: Nhân sự Ban Chủ Nhiệm đương nhiệm -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">Ban Chủ Nhiệm Đương Nhiệm</div>
+                <div class="utc-kpi-value text-success">@leader.NhanSuBCN</div>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-award-fill text-success me-1"></i>Trưởng, Phó & Trưởng ban
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-emerald">
+                <i class="bi bi-shield-check"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI 3: Hoạt động của CLB -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">Sự Kiện Đã Tổ Chức</div>
+                <div class="utc-kpi-value text-warning">@leader.TongHoatDong</div>
+                <div class="text-muted small mt-1">
+                    @if (leader.SoHoatDongChoDuyet > 0)
+                    {
+                        <span class="text-warning fw-semibold">
+                            <i class="bi bi-hourglass-split me-1"></i>@leader.SoHoatDongChoDuyet sự kiện chờ duyệt
+                        </span>
+                    }
+                    else
+                    {
+                        <span><i class="bi bi-check2-all text-success me-1"></i>Tất cả đã xử lý</span>
+                    }
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-amber">
+                <i class="bi bi-calendar-event-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI 4: Kinh phí thực tế CLB đã giải ngân -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="utc-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="utc-kpi-label">Kinh Phí Hoạt Động CLB</div>
+                <div class="utc-kpi-value" style="color: var(--utc-primary);">
+                    @string.Format("{0:N0} đ", leader.KinhPhiThucTe)
+                </div>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-cash-stack text-muted me-1"></i>Theo hàm T-SQL thực tế
+                </div>
+            </div>
+            <div class="utc-kpi-icon utc-kpi-icon-purple">
+                <i class="bi bi-wallet2"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. KHU VỰC BIỂU ĐỒ NỘI BỘ CLB (CHART.JS) -->
+<div class="row g-3 mb-4">
+    <!-- Biểu đồ 1: Cơ cấu xếp loại thành viên trong CLB (Doughnut Chart) -->
+    <div class="col-lg-5">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-star-half text-warning"></i>
+                    <span>Cơ Cấu Xếp Loại Thành Viên CLB</span>
+                </span>
+                <span class="badge bg-light text-muted border">Tỷ lệ</span>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div class="utc-chart-container">
+                    <canvas id="bcnXepLoaiChart" 
+                            data-labels="@leader.XepLoaiLabelsJson" 
+                            data-values="@leader.XepLoaiValuesJson"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ 2: Chuyên cần các sự kiện gần nhất (Bar Chart) -->
+    <div class="col-lg-7">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-check text-success"></i>
+                    <span>Chuyên Cần Các Sự Kiện Gần Nhất</span>
+                </span>
+                <span class="badge bg-light text-muted border">Lượt tham gia</span>
+            </div>
+            <div class="card-body">
+                <div class="utc-chart-container">
+                    <canvas id="bcnDiemDanhChart" 
+                            data-labels="@leader.DiemDanhLabelsJson" 
+                            data-comat="@leader.DiemDanhCoMatJson" 
+                            data-cophep="@leader.DiemDanhCoPhepJson" 
+                            data-vang="@leader.DiemDanhVangJson"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. KHU VỰC QUẢN LÝ TIẾN ĐỘ SỰ KIỆN & LỊCH SINH HOẠT CỦA RIÊNG CLB -->
+<div class="row g-3">
+    <!-- Danh sách Kế hoạch hoạt động & Nút Điểm danh -->
+    <div class="col-lg-7">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar-check-fill text-primary"></i>
+                    <span>Kế Hoạch & Sự Kiện Của CLB</span>
+                </span>
+                <a asp-controller="Activity" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                    Toàn bộ sự kiện <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                @if (leader.Activities.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Tên sự kiện</th>
+                                    <th>Thời gian</th>
+                                    <th class="text-center">Trạng thái</th>
+                                    <th class="text-end pe-3">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var act in leader.Activities)
+                                {
+                                    <tr>
+                                        <td class="ps-3">
+                                            <div class="fw-semibold text-truncate" style="max-width: 220px;" title="@act.TenHD">
+                                                @act.TenHD
+                                            </div>
+                                            <small class="text-muted">
+                                                <i class="bi bi-geo-alt text-danger me-1"></i>@(act.DiaDiem ?? "Chưa xếp phòng")
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-semibold">@act.NgayBatDau.ToString("dd/MM/yyyy")</div>
+                                            <small class="text-muted">đến @act.NgayKetThuc.ToString("dd/MM/yyyy")</small>
+                                        </td>
+                                        <td class="text-center">
+                                            @if (act.CanQuyetToan)
+                                            {
+                                                <span class="badge bg-warning text-dark border border-warning" title="Sự kiện đã kết thúc nhưng chưa quyết toán ngân sách thực tế">
+                                                    <i class="bi bi-clock-history me-1"></i>Chờ quyết toán
+                                                </span>
+                                            }
+                                            else if (act.TrangThai == "Chờ duyệt")
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                                    Chờ duyệt
+                                                </span>
+                                            }
+                                            else if (act.TrangThai == "Đã duyệt" || act.TrangThai == "Đang diễn ra")
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                    @act.TrangThai
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary-subtle text-secondary border">
+                                                    @act.TrangThaiHienThi
+                                                </span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-3">
+                                            <a asp-controller="Attendance" asp-action="Index" asp-route-maHD="@act.MaHD" 
+                                               class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1 shadow-sm"
+                                               title="Điểm danh thành viên tham gia">
+                                                <i class="bi bi-check2-circle"></i>
+                                                <span>Điểm danh</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                        <span>CLB chưa có kế hoạch sự kiện nào trong học kỳ này.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Lịch sinh hoạt định kỳ của riêng CLB -->
+    <div class="col-lg-5">
+        <div class="utc-dashboard-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-clock-history text-success"></i>
+                    <span>Lịch Sinh Hoạt Tuần Của CLB</span>
+                </span>
+                <a asp-controller="Schedule" asp-action="Create" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-plus"></i> Đặt lịch
+                </a>
+            </div>
+            <div class="card-body p-0">
+                @if (leader.Schedules.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var sc in leader.Schedules)
+                        {
+                            <li class="list-group-item px-3 py-3 d-flex align-items-start justify-content-between">
+                                <div>
+                                    <div class="fw-bold text-primary mb-1">
+                                        <i class="bi bi-calendar-check me-1"></i>@sc.ThuTrongTuan
+                                    </div>
+                                    <div class="text-muted small">
+                                        <i class="bi bi-clock me-1"></i>@sc.ThoiGianBatDau.ToString(@"hh\:mm") - @sc.ThoiGianKetThuc.ToString(@"hh\:mm")
+                                    </div>
+                                    <div class="small mt-1 text-dark">
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>@sc.DiaDiem
+                                    </div>
+                                </div>
+                                <span class="badge bg-light text-muted border">@sc.PhanLoai</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-calendar-plus fs-2 d-block mb-2"></i>
+                        <span>CLB chưa đăng ký lịch sinh hoạt định kỳ nào.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

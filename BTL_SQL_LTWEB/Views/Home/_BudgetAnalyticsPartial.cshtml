@@ -1,0 +1,167 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.DashboardViewModel
+
+@{
+    bool isChuNhiem = User.IsInRole("CHU_NHIEM");
+}
+
+<section id="budgetAnalyticsSection" class="mt-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <h5 class="m-0 fw-bold text-primary">
+                        <i class="bi bi-graph-up-arrow me-2"></i>Phân Tích Kinh Phí &amp; Hoạt Động Tương Tác
+                    </h5>
+                    <p class="text-muted small mb-0 mt-1">
+                        So sánh ngân sách dự kiến, kinh phí thực tế đã giải ngân và số lượng sự kiện theo thời gian (nhấp vào cột/điểm để xem chi tiết).
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="btnAnalyticsPng" class="btn btn-outline-primary btn-sm fw-semibold">
+                        <i class="bi bi-image me-1"></i>Tải ảnh biểu đồ (.PNG)
+                    </button>
+                    <button type="button" id="btnAnalyticsExcel" class="btn btn-success btn-sm fw-semibold">
+                        <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel (.XLSX)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-3 p-lg-4">
+            <!-- THANH BỘ LỌC ĐA CHIỀU -->
+            <div class="bg-light rounded border p-3 mb-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="small fw-bold text-secondary me-1">Khung thời gian:</span>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Khung thời gian">
+                        <button type="button" class="btn btn-outline-primary btn-analytics-preset active" data-preset="year2026">Năm 2026</button>
+                        <button type="button" class="btn btn-outline-primary btn-analytics-preset" data-preset="thisQuarter">Quý này</button>
+                        <button type="button" class="btn btn-outline-primary btn-analytics-preset" data-preset="thisMonth">Tháng này</button>
+                        <button type="button" class="btn btn-outline-primary btn-analytics-preset" data-preset="all">Tất cả</button>
+                    </div>
+                </div>
+
+                <div class="row g-2 align-items-end">
+                    <div class="col-6 col-md-2">
+                        <label for="analyticsFromDate" class="form-label small fw-semibold text-secondary mb-1">Từ ngày</label>
+                        <input type="date" id="analyticsFromDate" class="form-control form-control-sm" value="2026-01-01" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label for="analyticsToDate" class="form-label small fw-semibold text-secondary mb-1">Đến ngày</label>
+                        <input type="date" id="analyticsToDate" class="form-control form-control-sm" value="2026-12-31" />
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label for="analyticsClubFilter" class="form-label small fw-semibold text-secondary mb-1">CLB / Đội / Nhóm</label>
+                        @if (isChuNhiem)
+                        {
+                            <select id="analyticsClubFilter" class="form-select form-select-sm bg-white" disabled>
+                                <option value="@Model.LockedAnalyticsClubId" selected>@(Model.LockedAnalyticsClubName ?? Model.LockedAnalyticsClubId)</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <select id="analyticsClubFilter" class="form-select form-select-sm" asp-items="Model.AnalyticsClubOptions">
+                                <option value="">-- Tất cả CLB / Toàn trường --</option>
+                            </select>
+                        }
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label for="analyticsTypeFilter" class="form-label small fw-semibold text-secondary mb-1">Loại hình</label>
+                        <select id="analyticsTypeFilter" class="form-select form-select-sm" asp-items="Model.AnalyticsActivityTypes">
+                            <option value="">-- Tất cả loại hình --</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="analyticsStatusFilter" class="form-label small fw-semibold text-secondary mb-1">Trạng thái</label>
+                        <select id="analyticsStatusFilter" class="form-select form-select-sm">
+                            <option value="ALL_VALID" selected>Tất cả hợp lệ (trừ Từ chối)</option>
+                            <option value="Đã hoàn thành">Đã hoàn thành</option>
+                            <option value="Chờ quyết toán">Chờ quyết toán</option>
+                            <option value="Sắp diễn ra">Sắp diễn ra</option>
+                            <option value="Đang diễn ra">Đang diễn ra</option>
+                            <option value="Đã hủy">Đã hủy</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 THẺ CHỈ SỐ ĐỐI CHIẾU NHANH -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="card border-0 bg-light h-100 border-start border-success border-4">
+                        <div class="card-body p-3">
+                            <div class="text-muted small text-uppercase fw-bold">Kinh phí thực tế đã giải ngân</div>
+                            <h5 id="kpiActualBudget" class="fw-bold text-success mt-1 mb-1">0 đ</h5>
+                            <div id="kpiActualBudgetDelta" class="small text-muted">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card border-0 bg-light h-100 border-start border-primary border-4">
+                        <div class="card-body p-3">
+                            <div class="text-muted small text-uppercase fw-bold">Tổng ngân sách dự kiến</div>
+                            <h5 id="kpiPlannedBudget" class="fw-bold text-primary mt-1 mb-1">0 đ</h5>
+                            <div id="kpiBudgetDiff" class="small text-muted">Chênh lệch: 0 đ</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card border-0 bg-light h-100 border-start border-warning border-4">
+                        <div class="card-body p-3">
+                            <div class="text-muted small text-uppercase fw-bold">Chờ quyết toán / Đã hủy</div>
+                            <h5 id="kpiPendingBudget" class="fw-bold text-warning-emphasis mt-1 mb-1">0 đ</h5>
+                            <div id="kpiCancelledBudget" class="small text-muted">Đã hủy: 0 đ</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card border-0 bg-light h-100 border-start border-info border-4">
+                        <div class="card-body p-3">
+                            <div class="text-muted small text-uppercase fw-bold">Số sự kiện &amp; Điểm danh</div>
+                            <h5 id="kpiEventCount" class="fw-bold text-info mt-1 mb-1">0 sự kiện</h5>
+                            <div id="kpiAvgPerEvent" class="small text-muted">TB giải ngân: 0 đ/sự kiện</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KHUNG BIỂU ĐỒ KẾT HỢP (CHART.JS) -->
+            <div class="utc-analytics-chart-wrap position-relative">
+                <div id="analyticsChartLoading" class="utc-analytics-loading d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải dữ liệu...</span>
+                    </div>
+                </div>
+
+                <div id="analyticsChartEmpty" class="utc-analytics-empty d-none text-center py-5 text-muted">
+                    <i class="bi bi-bar-chart fs-1 d-block mb-2 text-secondary"></i>
+                    <p class="fw-semibold mb-3">Không có hoạt động nào trong khoảng thời gian và điều kiện đã chọn</p>
+                    <button type="button" id="btnAnalyticsReset" class="btn btn-outline-primary btn-sm fw-semibold">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Đặt lại bộ lọc
+                    </button>
+                </div>
+
+                <canvas id="budgetAnalyticsCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MODAL DRILL-DOWN CHI TIẾT SỰ KIỆN THEO MỐC THỜI GIAN -->
+<div class="modal fade" id="budgetDrilldownModal" tabindex="-1" aria-labelledby="drilldownModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="drilldownModalTitle">
+                    <i class="bi bi-calendar2-week me-2"></i>Chi tiết sự kiện theo mốc thời gian
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="drilldownModalBody" class="table-responsive"></div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

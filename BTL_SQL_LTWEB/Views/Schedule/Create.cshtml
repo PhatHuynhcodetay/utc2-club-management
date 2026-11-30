@@ -1,0 +1,111 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.ScheduleFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm lịch sinh hoạt định kỳ";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-calendar-plus text-primary me-2"></i>Thêm Lịch Sinh Hoạt Mới
+            </h1>
+            <p class="text-muted small mb-0 mt-1">Đăng ký thời gian và phòng/địa điểm sinh hoạt định kỳ cho CLB / Đội / Nhóm</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay lại thời khóa biểu</span>
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-info-circle-fill me-2"></i>Thông tin đăng ký lịch sinh hoạt
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <!-- Chọn CLB / Đội / Nhóm -->
+                        <div class="mb-3">
+                            <label asp-for="MaCLB" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Câu lạc bộ / Đội / Nhóm
+                            </label>
+                            <select asp-for="MaCLB" class="form-select" asp-items="Model.ClubList">
+                                <option value="">-- Chọn CLB / Đội / Nhóm --</option>
+                            </select>
+                            <span asp-validation-for="MaCLB" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Chọn Thứ trong tuần -->
+                        <div class="mb-3">
+                            <label asp-for="ThuTrongTuan" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Thứ trong tuần
+                            </label>
+                            <select asp-for="ThuTrongTuan" class="form-select" asp-items="Model.DaysOfWeek">
+                            </select>
+                            <span asp-validation-for="ThuTrongTuan" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Khung giờ sinh hoạt -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label asp-for="ThoiGianBatDau" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Giờ bắt đầu
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-clock"></i></span>
+                                    <input asp-for="ThoiGianBatDau" type="time" class="form-control" />
+                                </div>
+                                <span asp-validation-for="ThoiGianBatDau" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="ThoiGianKetThuc" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Giờ kết thúc
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-clock-fill"></i></span>
+                                    <input asp-for="ThoiGianKetThuc" type="time" class="form-control" />
+                                </div>
+                                <span asp-validation-for="ThoiGianKetThuc" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Địa điểm / Phòng -->
+                        <div class="mb-4">
+                            <label asp-for="DiaDiem" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Địa điểm / Phòng sinh hoạt
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt-fill text-danger"></i></span>
+                                <input asp-for="DiaDiem" class="form-control" placeholder="Ví dụ: Sảnh E, Phòng 304ĐN, Hội trường C, Sân cỏ nhân tạo..." />
+                            </div>
+                            <span asp-validation-for="DiaDiem" class="text-danger small"></span>
+                            <div class="form-text small">Hệ thống sẽ tự động kiểm tra trùng lặp phòng nếu đã có CLB khác đăng ký cùng khung giờ.</div>
+                        </div>
+
+                        <!-- Nút lưu -->
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-check-circle-fill me-1"></i>Lưu Lịch Sinh Hoạt
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

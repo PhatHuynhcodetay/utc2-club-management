@@ -1,0 +1,100 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Đăng nhập Hệ thống";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card utc-card border-0 shadow">
+            <div class="card-header utc-login-header text-white text-center py-4">
+                <div class="utc-login-icon mx-auto mb-2">
+                    <i class="bi bi-shield-lock-fill fs-3"></i>
+                </div>
+                <h4 class="fw-bold mb-1">ĐĂNG NHẬP HỆ THỐNG UTC2</h4>
+                <p class="small text-white-50 mb-0">Phân quyền 3 Portal Quản lý CLB / Đội / Nhóm</p>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Login" method="post" id="loginForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="TenDangNhap" class="form-label fw-semibold small text-secondary"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person-fill text-primary"></i></span>
+                            <input asp-for="TenDangNhap" class="form-control" placeholder="Nhập tên đăng nhập..." autocomplete="username" />
+                        </div>
+                        <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="MatKhau" class="form-label fw-semibold small text-secondary"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-key-fill text-primary"></i></span>
+                            <input asp-for="MatKhau" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+                        </div>
+                        <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-utc-navy w-100 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                    </button>
+                </form>
+
+                @if (Model.IsDemoMode && Model.DemoAccounts.Any())
+                {
+                    var adminAccounts = Model.DemoAccounts.Where(a => a.VaiTro == "ADMIN").ToList();
+                    var bcnAccounts = Model.DemoAccounts.Where(a => a.VaiTro == "CHU_NHIEM").ToList();
+                    var svAccounts = Model.DemoAccounts.Where(a => a.VaiTro == "SINH_VIEN").ToList();
+
+                    <hr class="my-4" />
+
+                    <div class="small text-muted fw-semibold mb-2">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Hỗ trợ Demo: Chọn nhanh tài khoản
+                    </div>
+                    <select id="demoAccountSelect" class="form-select form-select-sm mb-2">
+                        <option value="">-- Chọn tài khoản mẫu để tự động điền --</option>
+                        @if (adminAccounts.Any())
+                        {
+                            <optgroup label="Quản trị cấp Trường (Admin Đoàn - Hội)">
+                                @foreach (var acc in adminAccounts)
+                                {
+                                    <option value="@acc.TenDangNhap">@acc.HoTen (@acc.TenDangNhap)</option>
+                                }
+                            </optgroup>
+                        }
+                        @if (bcnAccounts.Any())
+                        {
+                            <optgroup label="Ban Chủ Nhiệm 9 CLB / Đội / Nhóm">
+                                @foreach (var acc in bcnAccounts)
+                                {
+                                    <option value="@acc.TenDangNhap">[@acc.MaCLB] @(acc.TenCLB ?? acc.MaCLB) — @acc.HoTen (@acc.TenDangNhap)</option>
+                                }
+                            </optgroup>
+                        }
+                        @if (svAccounts.Any())
+                        {
+                            <optgroup label="Sinh viên">
+                                @foreach (var acc in svAccounts)
+                                {
+                                    <option value="@acc.TenDangNhap">[@acc.MaSV] @acc.HoTen (@acc.TenDangNhap)</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <button type="button" id="btnAutoFillLogin" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Tự động điền &amp; Đăng nhập
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

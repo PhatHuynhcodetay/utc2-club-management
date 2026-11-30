@@ -1,0 +1,307 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.ClubReportViewModel
+
+@{
+    ViewData["Title"] = $"Báo Cáo Tổng Kết - {Model.Overview.TenCLB}";
+}
+
+<!-- 1. KHU VỰC ĐIỀU KHIỂN & BỘ LỌC (ẨN KHI IN ẤN) -->
+<div class="utc-report-filter card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5 d-flex align-items-center gap-2">
+                <label class="form-label mb-0 fw-bold text-nowrap text-secondary">
+                    <i class="bi bi-people-fill text-primary me-1"></i>Chọn CLB / Đội / Nhóm:
+                </label>
+                <select name="maClb" class="form-select form-select-sm" asp-for="SelectedMaCLB" asp-items="Model.ClubList"
+                        disabled="@(User.IsInRole("CHU_NHIEM") ? "disabled" : null)"
+                        onchange="this.form.submit()">
+                </select>
+            </div>
+
+            <div class="col-12 col-md-7 d-flex justify-content-md-end align-items-center gap-2">
+                <button type="submit" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-arrow-repeat me-1"></i>Tải lại dữ liệu
+                </button>
+                <button id="btnPrintReport" type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1 shadow-sm fw-semibold">
+                    <i class="bi bi-printer-fill"></i>
+                    <span>In báo cáo A4 (Print)</span>
+                </button>
+                <a asp-action="ExportExcel" asp-route-maClb="@Model.MaClb" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm fw-semibold ms-2">
+                    <i class="bi bi-file-earmark-excel"></i>
+                    <span>Xuất Excel (.xlsx)</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 2. KHUNG NỘI DUNG BÁO CÁO CHUẨN A4 -->
+<div class="utc-report-sheet">
+    <!-- Tiêu ngữ hành chính chuẩn văn bản Nhà nước & Nhà trường -->
+    <div class="utc-report-header">
+        <div class="row align-items-start">
+            <div class="col-6 text-center">
+                <div class="small text-uppercase fw-bold text-dark">TRƯỜNG ĐH GIAO THÔNG VẬN TẢI</div>
+                <div class="small text-uppercase fw-bold text-primary">PHÂN HIỆU TẠI TP. HỒ CHÍ MINH</div>
+                <div class="small fw-semibold text-muted mt-1">ĐOÀN TNCS HỒ CHÍ MINH - HỘI SINH VIÊN</div>
+                <div class="small text-muted mt-1">Số: @DateTime.Now.ToString("MMyyyy")/BC-@Model.Overview.MaCLB</div>
+            </div>
+            <div class="col-6 text-center">
+                <div class="small text-uppercase fw-bold text-dark">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                <div class="small text-uppercase fw-bold text-dark text-decoration-underline">Độc lập - Tự do - Hạnh phúc</div>
+                <div class="small fst-italic text-muted mt-2">
+                    TP. Hồ Chí Minh, ngày @Model.NgayXuatBaoCao.Day tháng @Model.NgayXuatBaoCao.Month năm @Model.NgayXuatBaoCao.Year
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tên văn bản báo cáo -->
+    <div class="text-center my-3">
+        <h2 class="utc-report-title mb-1">BÁO CÁO TỔNG KẾT HOẠT ĐỘNG VÀ ĐÁNH GIÁ TỔ CHỨC</h2>
+        <div class="fw-semibold text-secondary">
+            CÂU LẠC BỘ / ĐỘI / NHÓM: <span class="text-uppercase text-primary fw-bold">@Model.Overview.TenCLB</span>
+        </div>
+        <div class="small text-muted fst-italic">
+            (Dữ liệu đồng bộ trực tiếp từ Stored Procedure <code>sp_BaoCaoTongKetCLB</code>)
+        </div>
+    </div>
+
+    <!-- PHẦN I: THÔNG TIN TỔNG QUAN TỔ CHỨC & QUY MÔ THÀNH VIÊN -->
+    <div class="utc-report-section-title">
+        <i class="bi bi-info-circle-fill text-primary"></i>
+        <span>I. Thông Tin Tổng Quan & Quy Mô Tổ Chức</span>
+    </div>
+    <table class="utc-report-table">
+        <tbody>
+            <tr>
+                <th style="width: 25%;">Tên tổ chức:</th>
+                <td style="width: 35%;" class="fw-bold text-primary">@Model.Overview.TenCLB</td>
+                <th style="width: 20%;">Mã định danh:</th>
+                <td style="width: 20%;" class="fw-bold">@Model.Overview.MaCLB</td>
+            </tr>
+            <tr>
+                <th>Phân loại mô hình:</th>
+                <td>@Model.Overview.PhanLoai</td>
+                <th>Trạng thái:</th>
+                <td><span class="badge bg-success-subtle text-success border">@Model.Overview.TrangThaiHoatDong</span></td>
+            </tr>
+            <tr>
+                <th>Ngày thành lập:</th>
+                <td>@(Model.Overview.NgayThanhLap?.ToString("dd/MM/yyyy") ?? "Chưa ghi nhận")</td>
+                <th>Cán bộ phụ trách:</th>
+                <td>
+                    <div class="fw-semibold">@(Model.Overview.CanBoPhuTrach ?? "Chưa phân công")</div>
+                    <small class="text-muted">@(Model.Overview.ChucVuCB ?? "Đoàn - Hội") @(!string.IsNullOrEmpty(Model.Overview.SDTCB) ? $"({Model.Overview.SDTCB})" : "")</small>
+                </td>
+            </tr>
+            <tr>
+                <th>Thành viên đang tham gia:</th>
+                <td class="fw-bold text-success fs-6">@Model.Overview.SoThanhVienDangThamGia sinh viên</td>
+                <th>Xếp loại Tích cực:</th>
+                <td class="fw-bold text-primary">@Model.Overview.SoThanhVienTichCuc thành viên</td>
+            </tr>
+            <tr>
+                <th>Thành viên đã nghỉ:</th>
+                <td class="text-muted">@Model.Overview.SoThanhVienDaNghi sinh viên</td>
+                <th>Tổng kinh phí thực tế:</th>
+                <td class="fw-bold text-danger">@string.Format("{0:N0} đ", Model.Overview.TongKinhPhiThucTe)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- PHẦN II: BAN CHỦ NHIỆM ĐƯƠNG NHIỆM -->
+    <div class="utc-report-section-title">
+        <i class="bi bi-people-fill text-primary"></i>
+        <span>II. Nhân Sự Ban Chủ Nhiệm Đương Nhiệm</span>
+    </div>
+    @if (Model.ExecutiveBoard.Any())
+    {
+        <table class="utc-report-table">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 8%;">STT</th>
+                    <th style="width: 15%;">Mã SV</th>
+                    <th>Họ và tên</th>
+                    <th style="width: 22%;">Chức vụ</th>
+                    <th style="width: 15%;">Nhiệm kỳ</th>
+                    <th style="width: 18%;">Liên hệ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int sttBcn = 1; }
+                @foreach (var bcn in Model.ExecutiveBoard)
+                {
+                    <tr>
+                        <td class="text-center fw-bold">@(sttBcn++)</td>
+                        <td class="fw-semibold">@bcn.MaSV</td>
+                        <td class="fw-bold text-dark">@bcn.HoTenSV</td>
+                        <td>
+                            @if (bcn.ChucVu == "Chủ nhiệm")
+                            {
+                                <span class="badge bg-danger-subtle text-danger border fw-bold">Chủ nhiệm</span>
+                            }
+                            else if (bcn.ChucVu == "Phó chủ nhiệm")
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border fw-bold">Phó chủ nhiệm</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-info-subtle text-info border">@bcn.ChucVu</span>
+                            }
+                        </td>
+                        <td class="text-muted small">@(bcn.NhiemKy ?? "2024-2025")</td>
+                        <td class="small">
+                            <div>@(bcn.SDT ?? "-")</div>
+                            <small class="text-muted text-truncate d-block" style="max-width: 130px;">@(bcn.Email ?? "")</small>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-light border small text-muted text-center py-2 mb-3">
+            <i class="bi bi-info-circle me-1"></i>CLB hiện chưa ghi nhận hồ sơ Ban chủ nhiệm đương nhiệm trong hệ thống.
+        </div>
+    }
+
+    <!-- PHẦN III: CÁC HOẠT ĐỘNG, SỰ KIỆN ĐÃ THAM GIA TỔ CHỨC -->
+    <div class="utc-report-section-title">
+        <i class="bi bi-calendar2-check-fill text-primary"></i>
+        <span>III. Các Hoạt Động, Sự Kiện Đã Tham Gia Tổ Chức</span>
+    </div>
+    @if (Model.Activities.Any())
+    {
+        <table class="utc-report-table">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 6%;">STT</th>
+                    <th>Tên hoạt động / sự kiện</th>
+                    <th style="width: 16%;">Vai trò</th>
+                    <th style="width: 18%;">Thời gian</th>
+                    <th class="text-end" style="width: 16%;">Kinh phí thực tế</th>
+                    <th class="text-center" style="width: 14%;">Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int sttHd = 1; }
+                @foreach (var act in Model.Activities)
+                {
+                    <tr>
+                        <td class="text-center">@(sttHd++)</td>
+                        <td>
+                            <div class="fw-semibold">@act.TenHD</div>
+                            <small class="text-muted">Mã: @act.MaHD</small>
+                        </td>
+                        <td class="small">@(act.VaiTroToChuc ?? "Đơn vị phối hợp")</td>
+                        <td class="small">
+                            <div>@act.NgayBatDau.ToString("dd/MM/yyyy")</div>
+                            @if (act.NgayBatDau != act.NgayKetThuc)
+                            {
+                                <small class="text-muted">đến @act.NgayKetThuc.ToString("dd/MM/yyyy")</small>
+                            }
+                        </td>
+                        <td class="text-end fw-semibold">
+                            @(act.NganSachThucTe.HasValue ? string.Format("{0:N0} đ", act.NganSachThucTe.Value) : "-")
+                        </td>
+                        <td class="text-center small">
+                            <span class="badge bg-light text-dark border">@(act.TrangThai ?? "Đã duyệt")</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold bg-light">
+                    <td colspan="4" class="text-end">TỔNG KINH PHÍ GIẢI NGÂN THỰC TẾ:</td>
+                    <td class="text-end text-danger">@string.Format("{0:N0} đ", Model.Overview.TongKinhPhiThucTe)</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-light border small text-muted text-center py-2 mb-3">
+            <i class="bi bi-info-circle me-1"></i>CLB chưa tham gia tổ chức sự kiện nào trong học kỳ hiện tại.
+        </div>
+    }
+
+    <!-- PHẦN IV: KHEN THƯỞNG VÀ KỶ LUẬT CỦA TỔ CHỨC -->
+    <div class="utc-report-section-title">
+        <i class="bi bi-award-fill text-primary"></i>
+        <span>IV. Quyết Định Khen Thưởng & Kỷ Luật Tập Thể</span>
+    </div>
+    @if (Model.RewardsAndDisciplines.Any())
+    {
+        <table class="utc-report-table">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 6%;">STT</th>
+                    <th style="width: 18%;">Số quyết định</th>
+                    <th style="width: 14%;">Ngày ban hành</th>
+                    <th style="width: 14%;">Phân loại</th>
+                    <th style="width: 18%;">Cấp ban hành</th>
+                    <th>Hình thức & Nội dung</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int sttKt = 1; }
+                @foreach (var rd in Model.RewardsAndDisciplines)
+                {
+                    <tr>
+                        <td class="text-center">@(sttKt++)</td>
+                        <td class="fw-bold">@rd.SoQuyetDinh</td>
+                        <td class="small">@rd.NgayCap.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (rd.LoaiQuyetDinh == "Khen thưởng")
+                            {
+                                <span class="badge bg-success-subtle text-success border">Khen thưởng</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger border">Kỷ luật</span>
+                            }
+                        </td>
+                        <td class="small">@(rd.CapBanHanh ?? "Đoàn trường")</td>
+                        <td class="small">
+                            <div class="fw-semibold">@rd.HinhThuc</div>
+                            <div class="text-muted">@(rd.LyDo ?? "-")</div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-light border small text-muted text-center py-2 mb-3">
+            <i class="bi bi-check-circle me-1"></i>Tập thể chưa có quyết định khen thưởng hoặc kỷ luật nào phát sinh.
+        </div>
+    }
+
+    <!-- CHÂN TRANG KÝ XÁC NHẬN HÀNH CHÍNH CHUẨN A4 -->
+    <div class="utc-report-signature-block">
+        <div class="row text-center">
+            <div class="col-6">
+                <div class="fw-bold text-uppercase text-dark small">ĐẠI DIỆN BAN CHỦ NHIỆM</div>
+                <div class="fst-italic text-muted small">(Ký, ghi rõ họ tên)</div>
+                <div style="height: 70px;"></div>
+                <div class="fw-bold text-dark">
+                    @(Model.ExecutiveBoard.FirstOrDefault(x => x.ChucVu == "Chủ nhiệm")?.HoTenSV 
+                        ?? Model.ExecutiveBoard.FirstOrDefault()?.HoTenSV 
+                        ?? "Chủ nhiệm CLB")
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="fw-bold text-uppercase text-dark small">XÁC NHẬN CỦA ĐOÀN TN - HỘI SINH VIÊN</div>
+                <div class="fst-italic text-muted small">(Ký, đóng dấu và ghi rõ họ tên)</div>
+                <div style="height: 70px;"></div>
+                <div class="fw-bold text-primary">
+                    @(Model.Overview.CanBoPhuTrach ?? "Cán bộ Phụ trách Đoàn - Hội")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

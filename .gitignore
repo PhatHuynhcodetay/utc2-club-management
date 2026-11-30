@@ -1,0 +1,62 @@
+# ==============================================================================
+# .NET Build & Runtime Artifacts
+# ==============================================================================
+[Bb]in/
+[Oo]bj/
+out/
+publish/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.nuget.*
+project.assets.json
+
+# ==============================================================================
+# IDE, Editor & AI Agent Local Configs
+# ==============================================================================
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.slnx.DotSettings.user
+.gemini/
+.claude/
+# Giữ lại .agents/rules/project_rule.md làm quy tắc chung của dự án
+
+# ==============================================================================
+# SQL Server Data & Backups
+# ==============================================================================
+*.bak
+*.mdf
+*.ldf
+*.ndf
+*.trn
+Backup/
+
+# ==============================================================================
+# Sensitive Configs & Environment Files
+# ==============================================================================
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+.env
+.env.*
+secrets.json
+
+# ==============================================================================
+# Logs, Temp Files, Scratch & OS Metadata
+# ==============================================================================
+*.log
+*.tmp
+*.temp
+Thumbs.db
+desktop.ini
+.DS_Store
+node_modules/
+scratch/
+view_refs.txt
+DANH SÁCH LỚP KHÓA *.xls

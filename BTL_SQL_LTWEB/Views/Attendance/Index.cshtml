@@ -1,0 +1,336 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.AttendanceViewModel
+
+@{
+    ViewData["Title"] = "Điểm Danh Sự Kiện";
+}
+
+<div class="container-fluid px-0">
+    <!-- Tiêu đề trang -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-check2-circle text-primary me-2"></i>Điểm Danh Sự Kiện & Hoạt Động
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Theo dõi sự có mặt, ghi nhận vai trò và đồng bộ dữ liệu đánh giá mức độ tích cực của sinh viên UTC2
+            </p>
+        </div>
+    </div>
+
+    <!-- BỘ LỌC CHỌN SỰ KIỆN & CHỌN NGÀY DẠNG TAB PILLS -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white py-3">
+            <h6 class="m-0 fw-bold">
+                <i class="bi bi-funnel-fill me-2"></i>Chọn Hoạt động sự kiện & Ngày diễn ra
+            </h6>
+        </div>
+        <div class="card-body p-3">
+            <form id="attendanceFilterForm" method="get" asp-action="Index">
+                <div class="row g-3 align-items-center">
+                    <!-- Chọn Sự kiện (giữ trạng thái với asp-for và tự động submit khi đổi) -->
+                    <div class="col-12 col-lg-7">
+                        <label class="form-label small fw-bold text-secondary">
+                            <i class="bi bi-calendar-event me-1"></i>Sự kiện tổ chức (Đã phê duyệt)
+                        </label>
+                        <select id="selectAttendanceActivity" 
+                                asp-for="MaHoatDong" 
+                                name="maHoatDong" 
+                                class="form-select" 
+                                asp-items="Model.ActivityList" 
+                                onchange="this.form.submit()">
+                            <option value="">-- Chọn hoạt động sự kiện --</option>
+                        </select>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.MaHoatDong) && Model.DanhSachNgayDiemDanh != null && Model.DanhSachNgayDiemDanh.Any())
+                    {
+                        <!-- Chọn Ngày theo Dropdown thông minh kết hợp điều hướng Previous / Next -->
+                        <div class="col-12 col-lg-5">
+                            <label class="form-label small fw-bold text-secondary">
+                                <i class="bi bi-calendar-check me-1"></i>Ngày điểm danh sự kiện
+                            </label>
+                            <div class="input-group">
+                                @if (Model.PreviousDate.HasValue)
+                                {
+                                    <a asp-action="Index" 
+                                       asp-route-maHoatDong="@Model.MaHoatDong" 
+                                       asp-route-ngayDiemDanh="@Model.PreviousDate.Value.ToString("yyyy-MM-dd")" 
+                                       class="btn btn-outline-secondary" 
+                                       title="Chuyển về ngày trước (@Model.PreviousDate.Value.ToString("dd/MM"))">
+                                        <i class="bi bi-chevron-left me-1"></i>Ngày trước
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-outline-secondary" disabled title="Đang ở ngày đầu tiên">
+                                        <i class="bi bi-chevron-left me-1"></i>Ngày trước
+                                    </button>
+                                }
+
+                                <select id="selectAttendanceDate" 
+                                        asp-for="NgayDiemDanh" 
+                                        class="form-select fw-semibold text-dark" 
+                                        asp-items="Model.DanhSachNgayDiemDanh" 
+                                        onchange="this.form.submit()">
+                                </select>
+
+                                @if (Model.NextDate.HasValue)
+                                {
+                                    <a asp-action="Index" 
+                                       asp-route-maHoatDong="@Model.MaHoatDong" 
+                                       asp-route-ngayDiemDanh="@Model.NextDate.Value.ToString("yyyy-MM-dd")" 
+                                       class="btn btn-outline-secondary" 
+                                       title="Chuyển sang ngày sau (@Model.NextDate.Value.ToString("dd/MM"))">
+                                        Ngày sau<i class="bi bi-chevron-right ms-1"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-outline-secondary" disabled title="Đang ở ngày cuối cùng">
+                                        Ngày sau<i class="bi bi-chevron-right ms-1"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MaHoatDong))
+    {
+        <!-- THẺ TÓM TẮT SỰ KIỆN ĐANG ĐIỂM DANH -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary fs-6">@Model.MaHoatDong</span>
+                            <h5 class="mb-0 fw-bold text-gray-900">@Model.TenHoatDong</h5>
+                        </div>
+                        <div class="small text-muted mt-2 d-flex flex-wrap gap-3">
+                            <span><i class="bi bi-flag me-1 text-primary"></i>Chủ trì: <strong>@Model.DonViChuTri</strong></span>
+                            <span><i class="bi bi-tag me-1 text-secondary"></i>@Model.LoaiHD</span>
+                            <span><i class="bi bi-geo-alt me-1 text-danger"></i>@Model.DiaDiem</span>
+                        </div>
+                        <div class="mt-2 d-flex flex-wrap align-items-center gap-2">
+                            @if (Model.DaDiemDanhCount == Model.TongSinhVien && Model.TongSinhVien > 0)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                    <i class="bi bi-check-circle-fill me-1"></i>✓ Đã điểm danh đủ (@Model.DaDiemDanhCount/@Model.TongSinhVien SV)
+                                </span>
+                            }
+                            else if (Model.DaDiemDanhCount > 0)
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i>Đang điểm danh dở dang (@Model.DaDiemDanhCount/@Model.TongSinhVien SV)
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">
+                                    <i class="bi bi-x-circle me-1"></i>✕ Chưa có dữ liệu (0/@Model.TongSinhVien SV)
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6 border-start-md">
+                        <div class="row g-2 text-center">
+                            <div class="col-3">
+                                <div class="p-2 bg-light rounded border">
+                                    <span class="text-muted small d-block text-truncate">Tổng SV</span>
+                                    <strong class="fs-5 text-primary">@Model.TongSinhVien</strong>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="p-2 bg-success-subtle rounded border border-success-subtle">
+                                    <span class="text-success small d-block text-truncate">Có mặt</span>
+                                    <strong class="fs-5 text-success">@Model.CoMat</strong>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="p-2 bg-warning-subtle rounded border border-warning-subtle">
+                                    <span class="text-warning-emphasis small d-block text-truncate">Có phép</span>
+                                    <strong class="fs-5 text-warning-emphasis">@Model.CoPhep</strong>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="p-2 bg-danger-subtle rounded border border-danger-subtle">
+                                    <span class="text-danger small d-block text-truncate">Vắng mặt</span>
+                                    <strong class="fs-5 text-danger">@Model.VangMat</strong>
+                                </div>
+                            </div>
+                        </div>
+                        @if (Model.NgayBatDau.HasValue && Model.NgayKetThuc.HasValue)
+                        {
+                            <div class="text-end small text-muted mt-2">
+                                <i class="bi bi-calendar-range me-1"></i>Thời gian sự kiện:
+                                <strong>@Model.NgayBatDau.Value.ToString("dd/MM/yyyy")</strong> đến <strong>@Model.NgayKetThuc.Value.ToString("dd/MM/yyyy")</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM ĐIỂM DANH HÀNG LOẠT -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom">
+                <div>
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="bi bi-person-check-fill me-2"></i>Bảng điểm danh ngày @Model.NgayDiemDanh.ToString("dd/MM/yyyy")
+                        @if (Model.DaDiemDanhCount == Model.TongSinhVien && Model.TongSinhVien > 0)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle ms-2 small fw-semibold">
+                                <i class="bi bi-check-lg me-1"></i>✓ Đã điểm danh đủ (@Model.DaDiemDanhCount/@Model.TongSinhVien)
+                            </span>
+                        }
+                        else if (Model.DaDiemDanhCount > 0)
+                        {
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-2 small fw-semibold">
+                                <i class="bi bi-hourglass-split me-1"></i>Đang điểm danh dở dang (@Model.DaDiemDanhCount/@Model.TongSinhVien)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-2 small fw-semibold">
+                                <i class="bi bi-x-circle me-1"></i>✕ Chưa có dữ liệu (0/@Model.TongSinhVien)
+                            </span>
+                        }
+                    </h6>
+                    <span class="text-muted small">Cập nhật nhanh trạng thái tham gia của từng sinh viên</span>
+                </div>
+                <!-- Nút thao tác nhanh phía Client qua site.js -->
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="btnSetAllPresent" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-check-all me-1"></i>Tất cả có mặt
+                    </button>
+                    <button type="button" id="btnSetAllAbsent" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-x-lg me-1"></i>Tất cả vắng
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.DanhSachSinhVien.Count == 0)
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-people fs-1 d-block mb-3 text-secondary"></i>
+                        <h6 class="fw-bold">Chưa có danh sách sinh viên cho sự kiện này</h6>
+                        <p class="small mb-0">Vui lòng kiểm tra lại sự kiện hoặc danh sách thành viên thuộc CLB tổ chức.</p>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Record" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="MaHoatDong" />
+                        <input type="hidden" asp-for="TenHoatDong" />
+                        <input type="hidden" asp-for="NgayDiemDanh" />
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-secondary text-uppercase small">
+                                    <tr>
+                                        <th class="ps-3" style="width: 50px;">STT</th>
+                                        <th>Sinh viên</th>
+                                        <th>Lớp sinh hoạt</th>
+                                        <th style="width: 200px;">Vai trò sự kiện</th>
+                                        <th class="text-center" style="width: 360px;">Trạng thái điểm danh</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.DanhSachSinhVien.Count; i++)
+                                    {
+                                        <tr>
+                                            <td class="ps-3 text-muted small fw-semibold">@(i + 1)</td>
+                                            <td>
+                                                <input type="hidden" name="DanhSachSinhVien[@i].MaSV" value="@Model.DanhSachSinhVien[i].MaSV" />
+                                                <input type="hidden" name="DanhSachSinhVien[@i].HoTen" value="@Model.DanhSachSinhVien[i].HoTen" />
+                                                <div class="fw-bold text-gray-900">@Model.DanhSachSinhVien[i].HoTen</div>
+                                                <div class="small text-muted">
+                                                    <span><i class="bi bi-person-vcard me-1"></i>@Model.DanhSachSinhVien[i].MaSV</span>
+                                                    @if (!string.IsNullOrEmpty(Model.DanhSachSinhVien[i].Phai))
+                                                    {
+                                                        <span>&bull;</span>
+                                                        <span>@Model.DanhSachSinhVien[i].Phai</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="hidden" name="DanhSachSinhVien[@i].MaLop" value="@Model.DanhSachSinhVien[i].MaLop" />
+                                                <span class="badge bg-light text-secondary border">@Model.DanhSachSinhVien[i].MaLop</span>
+                                            </td>
+                                            <td>
+                                                <input type="text" 
+                                                       name="DanhSachSinhVien[@i].VaiTroSuKien" 
+                                                       value="@Model.DanhSachSinhVien[i].VaiTroSuKien" 
+                                                       class="form-control form-control-sm" 
+                                                       placeholder="Vai trò sự kiện..." />
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                                    @if (string.IsNullOrEmpty(Model.DanhSachSinhVien[i].TrangThaiDiemDanh))
+                                                    {
+                                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle badge-chua-ghi-nhan">
+                                                            <i class="bi bi-dash-circle me-1"></i>Chưa ghi nhận
+                                                        </span>
+                                                    }
+                                                    <div class="btn-group btn-group-sm flex-grow-1" role="group">
+                                                        <!-- Radio Có mặt -->
+                                                        <input type="radio" 
+                                                               class="btn-check" 
+                                                               name="DanhSachSinhVien[@i].TrangThaiDiemDanh" 
+                                                               id="status_present_@i" 
+                                                               value="Có mặt" 
+                                                               @(Model.DanhSachSinhVien[i].TrangThaiDiemDanh == "Có mặt" ? "checked" : "") />
+                                                        <label class="btn btn-outline-success" for="status_present_@i">
+                                                            <i class="bi bi-check-circle me-1"></i>Có mặt
+                                                        </label>
+
+                                                        <!-- Radio Có phép -->
+                                                        <input type="radio" 
+                                                               class="btn-check" 
+                                                               name="DanhSachSinhVien[@i].TrangThaiDiemDanh" 
+                                                               id="status_excused_@i" 
+                                                               value="Có phép" 
+                                                               @(Model.DanhSachSinhVien[i].TrangThaiDiemDanh == "Có phép" ? "checked" : "") />
+                                                        <label class="btn btn-outline-warning" for="status_excused_@i">
+                                                            <i class="bi bi-envelope me-1"></i>Có phép
+                                                        </label>
+
+                                                        <!-- Radio Vắng mặt -->
+                                                        <input type="radio" 
+                                                               class="btn-check" 
+                                                               name="DanhSachSinhVien[@i].TrangThaiDiemDanh" 
+                                                               id="status_absent_@i" 
+                                                               value="Vắng mặt" 
+                                                               @(Model.DanhSachSinhVien[i].TrangThaiDiemDanh == "Vắng mặt" || Model.DanhSachSinhVien[i].TrangThaiDiemDanh == "Vắng" ? "checked" : "") />
+                                                        <label class="btn btn-outline-danger" for="status_absent_@i">
+                                                            <i class="bi bi-x-circle me-1"></i>Vắng mặt
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Cảnh báo Trigger SQL Server & Nút Lưu -->
+                        <div class="p-3 bg-light border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div class="small text-muted d-flex align-items-center gap-2">
+                                <i class="bi bi-shield-exclamation text-primary fs-5"></i>
+                                <span>Trigger <code>TRG_KiemTraNgayDiemDanh</code>: Ngày điểm danh phải nằm trong khoảng thời gian diễn ra hoạt động.</span>
+                            </div>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4 shadow-sm">
+                                <i class="bi bi-save-fill me-1"></i>Lưu Bảng Điểm Danh
+                            </button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>

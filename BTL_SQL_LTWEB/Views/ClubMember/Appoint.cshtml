@@ -1,0 +1,139 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.AppointMemberViewModel
+
+@{
+    ViewData["Title"] = "Bổ Nhiệm Chức Vụ Ban Chủ Nhiệm";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-award-fill text-primary me-2"></i>Bổ Nhiệm Chức Vụ & Cán Sự CLB
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Ghi nhận chức vụ mới vào Ban chủ nhiệm hoặc ban chuyên môn, lưu vết lịch sử công tác
+            </p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay lại danh sách</span>
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-person-check-fill me-2"></i>Thông tin bổ nhiệm chức vụ
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Appoint" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="MaSV" />
+                        <input type="hidden" asp-for="HoTen" />
+                        <input type="hidden" asp-for="MaCLB" />
+                        <input type="hidden" asp-for="TenCLB" />
+                        <input type="hidden" asp-for="ChucVuHienTai" />
+                        <input type="hidden" asp-for="XepLoai" />
+                        <input type="hidden" asp-for="TrangThai" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <!-- Card tóm tắt thành viên -->
+                        <div class="bg-light p-3 rounded mb-4 border">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Sinh viên bổ nhiệm:</span>
+                                    <strong class="text-primary fs-6">@Model.HoTen</strong>
+                                    <span class="text-secondary small ms-1">(@Model.MaSV)</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Đơn vị Câu lạc bộ:</span>
+                                    <strong class="text-dark">@Model.TenCLB</strong>
+                                    <span class="text-secondary small ms-1">[@Model.MaCLB]</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Chức vụ hiện tại:</span>
+                                    <span class="badge bg-secondary-subtle text-secondary border">@Model.ChucVuHienTai</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Xếp loại & Trạng thái:</span>
+                                    <span class="badge bg-info-subtle text-info-emphasis border me-1">@Model.XepLoai</span>
+                                    <span class="badge bg-success-subtle text-success border">@Model.TrangThai</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chọn Chức vụ mới -->
+                        <div class="mb-3">
+                            <label asp-for="ChucVuMoi" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Chức vụ bổ nhiệm mới
+                            </label>
+                            <select asp-for="ChucVuMoi" class="form-select" asp-items="Model.RoleList">
+                                <option value="">-- Chọn chức vụ mới --</option>
+                            </select>
+                            <span asp-validation-for="ChucVuMoi" class="text-danger small"></span>
+                            <div class="form-text small">Chức vụ trong Ban chủ nhiệm hoặc ban chuyên môn được phân công.</div>
+                        </div>
+
+                        <!-- Nhiệm kỳ -->
+                        <div class="mb-3">
+                            <label asp-for="NhiemKy" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Nhiệm kỳ công tác
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-clock-history"></i></span>
+                                <input asp-for="NhiemKy" class="form-control" placeholder="Ví dụ: 2024-2025" />
+                            </div>
+                            <span asp-validation-for="NhiemKy" class="text-danger small"></span>
+                            <div class="form-text small">Định dạng nhiệm kỳ theo năm học, ví dụ: 2024-2025.</div>
+                        </div>
+
+                        <!-- Ngày bổ nhiệm -->
+                        <div class="mb-4">
+                            <label asp-for="NgayBoNhiem" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Ngày quyết định bổ nhiệm
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                <input asp-for="NgayBoNhiem" type="date" class="form-control" />
+                            </div>
+                            <span asp-validation-for="NgayBoNhiem" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Lưu ý nghiệp vụ & Bẫy lỗi Trigger -->
+                        <div class="alert alert-warning border-0 bg-warning-subtle p-3 mb-4 small text-secondary">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-shield-exclamation text-warning-emphasis fs-5 mt-n1"></i>
+                                <div>
+                                    <strong class="text-warning-emphasis">Ràng buộc nghiệp vụ & Trigger SQL Server:</strong>
+                                    <ul class="mb-0 ps-3 mt-1">
+                                        <li>Trigger <code>TRG_KiemTraDieuKienBoNhiem</code> sẽ tự động kiểm tra tư cách thành viên (chỉ bổ nhiệm khi đang tham gia và xếp loại đạt chuẩn).</li>
+                                        <li>Hệ thống tự động chốt ngày kết thúc của chức vụ trước đó vào bảng <code>LICH_SU_CHUC_VU</code> để bảo toàn dữ liệu lịch sử.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút điều hướng & Submit -->
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-award-fill me-1"></i>Xác Nhận Bổ Nhiệm
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

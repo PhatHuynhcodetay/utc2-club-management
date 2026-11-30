@@ -1,0 +1,544 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.ClubListViewModel
+
+@{
+    ViewData["Title"] = "Quản lý CLB / Đội / Nhóm";
+    bool isAdmin = User.IsInRole("ADMIN");
+    bool isChuNhiem = User.IsInRole("CHU_NHIEM");
+    bool isManager = isAdmin || isChuNhiem;
+    string userMaClb = User.FindFirst("MaCLB")?.Value ?? string.Empty;
+    string kpiColClass = isManager ? "col-sm-6 col-xl-3" : "col-md-4";
+}
+
+<!-- TIÊU ĐỀ TRANG VÀ NÚT THÊM MỚI -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: var(--utc-primary);">
+            <i class="bi bi-people-fill me-2" style="color: var(--utc-accent);"></i>Hệ Thống CLB - Đội - Nhóm UTC2
+        </h3>
+        <p class="text-muted small mb-0">Theo dõi quy mô thành viên, kế hoạch hoạt động và kinh phí từ view CSDL <code>v_ThongKeTongQuanCLB</code></p>
+    </div>
+    @if (isAdmin)
+    {
+        <div>
+            <a asp-action="Create" class="btn btn-utc-primary px-3 py-2 shadow-sm">
+                <i class="bi bi-plus-circle-fill me-1"></i> Thành Lập Tổ Chức Mới
+            </a>
+        </div>
+    }
+</div>
+
+<!-- KHỐI CHỈ SỐ THỐNG KÊ TỔNG QUAN (KPI CARDS) -->
+<div class="row g-3 mb-4">
+    <div class="@kpiColClass">
+        <div class="card utc-card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid var(--utc-blue) !important;">
+            <div class="d-flex align-items-center">
+                <div class="rounded-3 p-3 me-3 text-white d-flex align-items-center justify-content-center" 
+                     style="background-color: var(--utc-blue); width: 48px; height: 48px;">
+                    <i class="bi bi-buildings fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">Tổng Số Tổ Chức</div>
+                    <h4 class="fw-bold mb-0 text-dark">@Model.TongSoCLB</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="@kpiColClass">
+        <div class="card utc-card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid #28A745 !important;">
+            <div class="d-flex align-items-center">
+                <div class="rounded-3 p-3 me-3 text-white d-flex align-items-center justify-content-center bg-success" 
+                     style="width: 48px; height: 48px;">
+                    <i class="bi bi-person-check-fill fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">Thành Viên Hoạt Động</div>
+                    <h4 class="fw-bold mb-0 text-success">@Model.TongSoThanhVien</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="@kpiColClass">
+        <div class="card utc-card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid #17A2B8 !important;">
+            <div class="d-flex align-items-center">
+                <div class="rounded-3 p-3 me-3 text-white d-flex align-items-center justify-content-center bg-info" 
+                     style="width: 48px; height: 48px;">
+                    <i class="bi bi-calendar-check-fill fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">Sự Kiện Đã Tổ Chức</div>
+                    <h4 class="fw-bold mb-0 text-info">@Model.TongSoHoatDong</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (isManager)
+    {
+        <div class="col-sm-6 col-xl-3">
+            <div class="card utc-card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid var(--utc-accent) !important;">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-3 p-3 me-3 d-flex align-items-center justify-content-center fw-bold" 
+                         style="background-color: var(--utc-accent); color: var(--utc-primary); width: 48px; height: 48px;">
+                        <i class="bi bi-cash-stack fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Kinh Phí Thực Tế</div>
+                        <h4 class="fw-bold mb-0 text-dark">@string.Format("{0:N0} đ", Model.TongKinhPhi)</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- THANH TÌM KIẾM, BỘ LỌC PHÂN LOẠI VÀ CHUYỂN ĐỔI CHẾ ĐỘ CARD/TABLE -->
+<div class="card utc-card mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <input type="hidden" name="viewMode" value="@Model.ViewMode" />
+
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                           class="form-control border-start-0" 
+                           placeholder="Tìm kiếm theo Tên CLB hoặc Mã tổ chức..." />
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <select name="phanLoaiFilter" class="form-select">
+                    <option value="">-- Tất cả phân loại --</option>
+                    <option value="Câu lạc bộ" selected="@(Model.PhanLoaiFilter == "Câu lạc bộ")">Câu lạc bộ</option>
+                    <option value="Đội" selected="@(Model.PhanLoaiFilter == "Đội")">Đội tình nguyện / Chuyên trách</option>
+                    <option value="Nhóm" selected="@(Model.PhanLoaiFilter == "Nhóm")">Nhóm sở thích</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-utc-primary w-100">
+                    <i class="bi bi-funnel-fill me-1"></i> Lọc
+                </button>
+                @if (!string.IsNullOrEmpty(Model.SearchTerm) || !string.IsNullOrEmpty(Model.PhanLoaiFilter))
+                {
+                    <a asp-action="Index" asp-route-viewMode="@Model.ViewMode" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                }
+            </div>
+
+            <!-- NÚT CHUYỂN ĐỔI GIAO DIỆN DẠNG THẺ (CARDS) HOẶC BẢNG (TABLE) -->
+            <div class="col-md-2 text-md-end">
+                <div class="btn-group" role="group" aria-label="Chế độ hiển thị">
+                    <a asp-action="Index" asp-route-viewMode="card" 
+                       asp-route-searchTerm="@Model.SearchTerm" 
+                       asp-route-phanLoaiFilter="@Model.PhanLoaiFilter"
+                       class="btn btn-sm @(Model.ViewMode == "card" ? "btn-utc-primary" : "btn-outline-secondary")" 
+                       title="Chế độ Thẻ (Cards)">
+                        <i class="bi bi-grid-fill me-1"></i>Thẻ
+                    </a>
+                    <a asp-action="Index" asp-route-viewMode="table" 
+                       asp-route-searchTerm="@Model.SearchTerm" 
+                       asp-route-phanLoaiFilter="@Model.PhanLoaiFilter"
+                       class="btn btn-sm @(Model.ViewMode == "table" ? "btn-utc-primary" : "btn-outline-secondary")" 
+                       title="Chế độ Bảng (Table)">
+                        <i class="bi bi-table me-1"></i>Bảng
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- PHẦN HIỂN THỊ NỘI DUNG CHÍNH -->
+@if (Model.Clubs.Count == 0)
+{
+    <div class="card utc-card p-5 text-center text-muted">
+        <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+        <h5 class="fw-bold text-dark">Chưa có tổ chức nào phù hợp</h5>
+        <p class="small mb-0">Vui lòng thử thay đổi từ khóa tìm kiếm hoặc chọn phân loại khác</p>
+    </div>
+}
+else if (Model.ViewMode == "card")
+{
+    <!-- 1. CHẾ ĐỘ HIỂN THỊ DẠNG THẺ (CARDS VIEW) -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var club in Model.Clubs)
+        {
+            <div class="col">
+                <div class="card utc-card h-100 shadow-sm position-relative d-flex flex-column">
+                    <!-- HEADER CỦA CARD -->
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-start">
+                        <div>
+                            @if (club.PhanLoai == "Câu lạc bộ")
+                            {
+                                <span class="badge" style="background-color: var(--utc-blue);">
+                                    <i class="bi bi-bookmark-star me-1"></i>Câu lạc bộ
+                                </span>
+                            }
+                            else if (club.PhanLoai == "Đội")
+                            {
+                                <span class="badge bg-success">
+                                    <i class="bi bi-shield-check me-1"></i>Đội
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-people me-1"></i>Nhóm
+                                </span>
+                            }
+                            <span class="badge bg-light text-dark font-monospace border ms-1">@club.MaCLB</span>
+                        </div>
+
+                        <!-- BADGE TRẠNG THÁI HOẠT ĐỘNG -->
+                        @if (club.TrangThaiHoatDong == "Đang hoạt động")
+                        {
+                            <span class="badge badge-active small"><i class="bi bi-dot"></i>Đang hoạt động</span>
+                        }
+                        else if (club.TrangThaiHoatDong == "Tạm ngưng")
+                        {
+                            <span class="badge badge-pending small"><i class="bi bi-pause-fill"></i>Tạm ngưng</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-rejected small"><i class="bi bi-x-circle"></i>Đã giải thể</span>
+                        }
+                    </div>
+
+                    <!-- NỘI DUNG CARD -->
+                    <div class="card-body p-3 flex-grow-1">
+                        <h5 class="fw-bold mb-2" style="color: var(--utc-primary); min-height: 48px;">
+                            @club.TenCLB
+                        </h5>
+
+                        <div class="text-muted small mb-3">
+                            <i class="bi bi-person-badge text-primary me-1"></i>
+                            <strong>Cán bộ:</strong> @(club.CanBoPhuTrach ?? "Chưa phân công")
+                            @if (!string.IsNullOrEmpty(club.ChucVuCB))
+                            {
+                                <span class="text-secondary">(@club.ChucVuCB)</span>
+                            }
+                        </div>
+
+                        <!-- Ô CHỈ SỐ MINI TỪ VIEW SQL -->
+                        <div class="row g-2 p-2 bg-light rounded text-center small mb-2 border">
+                            <div class="@(isManager ? "col-4" : "col-6") border-end">
+                                <div class="text-muted" style="font-size: 0.75rem;">Thành viên</div>
+                                <div class="fw-bold fs-6 text-primary">@club.SoThanhVienHienTai</div>
+                            </div>
+                            <div class="@(isManager ? "col-4 border-end" : "col-6")">
+                                <div class="text-muted" style="font-size: 0.75rem;">Sự kiện</div>
+                                <div class="fw-bold fs-6 text-info">@club.SoHoatDongToChuc</div>
+                            </div>
+                            @if (isManager)
+                            {
+                                <div class="col-4">
+                                    <div class="text-muted" style="font-size: 0.75rem;">Kinh phí</div>
+                                    <div class="fw-bold fs-6 text-success" title="@string.Format("{0:N0} đ", club.TongKinhPhiThucTe)">
+                                        @if (club.TongKinhPhiThucTe >= 1000000)
+                                        {
+                                            @string.Format("{0:0.#} tr", club.TongKinhPhiThucTe / 1000000m)
+                                        }
+                                        else
+                                        {
+                                            @string.Format("{0:N0} đ", club.TongKinhPhiThucTe)
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        @if (!isManager)
+                        {
+                            <p class="club-purpose-excerpt text-muted small mb-2">
+                                <i class="bi bi-quote text-primary me-1"></i>@(string.IsNullOrWhiteSpace(club.MucDich) ? "Sân chơi rèn luyện kỹ năng, kết nối sinh viên UTC2." : club.MucDich)
+                            </p>
+                        }
+
+                        <div class="text-muted small">
+                            <i class="bi bi-calendar3 me-1"></i>Thành lập: 
+                            @(club.NgayThanhLap.HasValue ? club.NgayThanhLap.Value.ToString("dd/MM/yyyy") : "-")
+                        </div>
+                    </div>
+
+                    <!-- FOOTER NÚT THAO TÁC CỦA CARD -->
+                    @if (isAdmin || (isChuNhiem && string.Equals(club.MaCLB, userMaClb, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        <div class="card-footer bg-white border-top p-3 d-flex justify-content-between align-items-center">
+                            <a asp-action="Edit" asp-route-id="@club.MaCLB" class="btn btn-outline-primary btn-sm flex-grow-1 @(isAdmin ? "me-2" : "")">
+                                <i class="bi bi-pencil-square me-1"></i>Chỉnh Sửa
+                            </a>
+                            @if (isAdmin)
+                            {
+                                <button type="button" class="btn btn-outline-danger btn-sm" 
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal-@club.MaCLB" 
+                                        title="Xóa tổ chức">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            }
+                        </div>
+                    }
+                    else if (!isManager)
+                    {
+                        <div class="card-footer bg-white border-top p-3">
+                            <button type="button"
+                                    class="btn btn-outline-primary btn-sm w-100 btn-open-club-intro"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#clubIntroModal"
+                                    data-maclb="@club.MaCLB"
+                                    data-tenclb="@club.TenCLB"
+                                    data-phanloai="@club.PhanLoai"
+                                    data-trangthai="@club.TrangThaiHoatDong"
+                                    data-ngaythanhlap="@(club.NgayThanhLap.HasValue ? club.NgayThanhLap.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật")"
+                                    data-canbo="@(club.CanBoPhuTrach ?? "Chưa phân công")"
+                                    data-thanhvien="@club.SoThanhVienHienTai"
+                                    data-sukien="@club.SoHoatDongToChuc"
+                                    data-mucdich="@(string.IsNullOrWhiteSpace(club.MucDich) ? "Sân chơi rèn luyện kỹ năng, học thuật và kết nối cộng đồng sinh viên UTC2." : club.MucDich)">
+                                <i class="bi bi-info-circle me-1"></i>Xem giới thiệu CLB
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- MODAL XÁC NHẬN XÓA (CARD) -->
+            <div class="modal fade" id="deleteModal-@club.MaCLB" tabindex="-1" aria-labelledby="modalLabel-@club.MaCLB" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content text-start">
+                        <div class="modal-header bg-danger text-white">
+                            <h6 class="modal-title fw-bold" id="modalLabel-@club.MaCLB">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận xóa tổ chức
+                            </h6>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-2">Bạn có chắc chắn muốn xóa tổ chức sau khỏi hệ thống?</p>
+                            <div class="p-3 bg-light rounded border">
+                                <div><strong>Mã tổ chức:</strong> @club.MaCLB</div>
+                                <div><strong>Tên:</strong> @club.TenCLB</div>
+                                <div><strong>Phân loại:</strong> @club.PhanLoai</div>
+                            </div>
+                            <small class="text-danger d-block mt-2">
+                                <i class="bi bi-info-circle me-1"></i>Hệ thống sẽ từ chối xóa nếu đã có thành viên tham gia, sự kiện tổ chức hoặc lịch sinh hoạt liên quan.
+                            </small>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy bỏ</button>
+                            <form asp-action="Delete" asp-route-id="@club.MaCLB" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash-fill me-1"></i>Xác nhận Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- 2. CHẾ ĐỘ HIỂN THỊ DẠNG BẢNG (TABLE VIEW) -->
+    <div class="card utc-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width: 50px;">STT</th>
+                            <th style="width: 100px;">Mã CLB</th>
+                            <th>Tên CLB / Đội / Nhóm</th>
+                            <th style="width: 120px;">Phân Loại</th>
+                            <th style="width: 130px;">Trạng Thái</th>
+                            <th>Cán Bộ Phụ Trách</th>
+                            <th class="text-center" style="width: 90px;">Thành Viên</th>
+                            <th class="text-center" style="width: 90px;">Sự Kiện</th>
+                            @if (isManager)
+                            {
+                                <th class="text-end" style="width: 130px;">Kinh Phí</th>
+                            }
+                            @if (isAdmin || isChuNhiem)
+                            {
+                                <th class="text-center" style="width: 120px;">Thao Tác</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int stt = 1; }
+                        @foreach (var club in Model.Clubs)
+                        {
+                            <tr>
+                                <td class="text-center text-muted fw-bold">@(stt++)</td>
+                                <td>
+                                    <span class="badge bg-secondary font-monospace">@club.MaCLB</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@club.TenCLB</div>
+                                    <small class="text-muted">
+                                        Thành lập: @(club.NgayThanhLap.HasValue ? club.NgayThanhLap.Value.ToString("dd/MM/yyyy") : "-")
+                                    </small>
+                                </td>
+                                <td>
+                                    @if (club.PhanLoai == "Câu lạc bộ")
+                                    {
+                                        <span class="badge" style="background-color: var(--utc-blue);">Câu lạc bộ</span>
+                                    }
+                                    else if (club.PhanLoai == "Đội")
+                                    {
+                                        <span class="badge bg-success">Đội</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Nhóm</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (club.TrangThaiHoatDong == "Đang hoạt động")
+                                    {
+                                        <span class="badge badge-active small">Đang hoạt động</span>
+                                    }
+                                    else if (club.TrangThaiHoatDong == "Tạm ngưng")
+                                    {
+                                        <span class="badge badge-pending small">Tạm ngưng</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-rejected small">Đã giải thể</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="small fw-medium text-dark">@(club.CanBoPhuTrach ?? "-")</div>
+                                    <small class="text-muted">@(club.ChucVuCB ?? "")</small>
+                                </td>
+                                <td class="text-center fw-bold text-primary">@club.SoThanhVienHienTai</td>
+                                <td class="text-center fw-bold text-info">@club.SoHoatDongToChuc</td>
+                                @if (isManager)
+                                {
+                                    <td class="text-end fw-bold text-success font-monospace">
+                                        @string.Format("{0:N0} đ", club.TongKinhPhiThucTe)
+                                    </td>
+                                }
+                                @if (isAdmin || isChuNhiem)
+                                {
+                                    <td class="text-center">
+                                        @if (isAdmin || string.Equals(club.MaCLB, userMaClb, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a asp-action="Edit" asp-route-id="@club.MaCLB" 
+                                                   class="btn btn-outline-primary" title="Chỉnh sửa">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+                                                @if (isAdmin)
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger" 
+                                                            data-bs-toggle="modal" data-bs-target="#deleteTableModal-@club.MaCLB" 
+                                                            title="Xóa tổ chức">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">-</span>
+                                        }
+
+                                    <!-- MODAL XÁC NHẬN XÓA (TABLE) -->
+                                    <div class="modal fade" id="deleteTableModal-@club.MaCLB" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content text-start">
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h6 class="modal-title fw-bold">
+                                                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận xóa tổ chức
+                                                    </h6>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p class="mb-2">Bạn có chắc chắn muốn xóa tổ chức sau khỏi hệ thống?</p>
+                                                    <div class="p-3 bg-light rounded border">
+                                                        <div><strong>Mã tổ chức:</strong> @club.MaCLB</div>
+                                                        <div><strong>Tên:</strong> @club.TenCLB</div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy bỏ</button>
+                                                    <form asp-action="Delete" asp-route-id="@club.MaCLB" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-danger btn-sm">
+                                                            <i class="bi bi-trash-fill me-1"></i>Xác nhận Xóa
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- MODAL XEM GIỚI THIỆU CLB (Dành cho Sinh viên / Khách tham quan) -->
+<div class="modal fade" id="clubIntroModal" tabindex="-1" aria-labelledby="clubIntroModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header utc-login-header text-white">
+                <h5 class="modal-title fw-bold" id="clubIntroModalLabel">
+                    <i class="bi bi-people-fill me-2 text-warning"></i><span id="clubIntroTitle">Giới thiệu Tổ chức</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge bg-primary" id="clubIntroPhanLoai"></span>
+                    <span class="badge bg-light text-dark border font-monospace" id="clubIntroMaClb"></span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle" id="clubIntroTrangThai"></span>
+                </div>
+
+                <div class="p-3 bg-light rounded border mb-3">
+                    <div class="small fw-bold text-secondary text-uppercase mb-1">
+                        <i class="bi bi-bullseye me-1 text-primary"></i>Mục đích &amp; Phương hướng hoạt động
+                    </div>
+                    <p class="mb-0 text-dark" id="clubIntroMucDich"></p>
+                </div>
+
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <div class="p-2 border rounded text-center bg-white">
+                            <div class="text-muted">Thành viên hiện tại</div>
+                            <div class="fw-bold fs-5 text-primary" id="clubIntroThanhVien">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 border rounded text-center bg-white">
+                            <div class="text-muted">Hoạt động đã tổ chức</div>
+                            <div class="fw-bold fs-5 text-info" id="clubIntroSuKien">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 mt-2">
+                        <span class="text-muted">Ngày thành lập:</span>
+                        <strong id="clubIntroNgayThanhLap" class="ms-1 text-dark"></strong>
+                    </div>
+                    <div class="col-6 mt-2">
+                        <span class="text-muted">Cán bộ phụ trách:</span>
+                        <strong id="clubIntroCanBo" class="ms-1 text-dark"></strong>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <a asp-controller="Schedule" asp-action="Index" class="btn btn-utc-navy btn-sm">
+                    <i class="bi bi-calendar3-week me-1"></i>Xem lịch sinh hoạt tuần
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,294 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.ActivityFormViewModel
+
+@{
+    ViewData["Title"] = "Cập Nhật Kế Hoạch & Quyết Toán Hoạt Động";
+    bool isApproved = Model.TrangThai != "Chờ duyệt" && Model.TrangThai != "Từ chối";
+    bool canInputNganSachThucTe = Model.NgayKetThuc.Date <= DateTime.Today;
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-pencil-square text-primary me-2"></i>Cập Nhật Kế Hoạch & Quyết Toán Hoạt Động
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Điều chỉnh tiến độ, địa điểm tổ chức và cập nhật quyết toán kinh phí thực tế sau khi sự kiện hoàn thành
+            </p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay lại danh sách</span>
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-calendar-check-fill me-2"></i>Chi tiết cập nhật hoạt động [@Model.MaHD]
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="MaHD" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <div class="row g-3">
+                            <!-- Mã hoạt động (Readonly) -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold text-secondary">Mã hoạt động</label>
+                                <input type="text" class="form-control bg-light" value="@Model.MaHD" readonly />
+                            </div>
+
+                            <!-- Tên hoạt động -->
+                            <div class="col-md-8">
+                                <label asp-for="TenHD" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Tên hoạt động sự kiện
+                                </label>
+                                <input asp-for="TenHD" class="form-control" />
+                                <span asp-validation-for="TenHD" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Loại hoạt động -->
+                            <div class="col-md-6">
+                                <label asp-for="LoaiHD" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Loại hoạt động
+                                </label>
+                                <select asp-for="LoaiHD" class="form-select" asp-items="Model.TypeList">
+                                </select>
+                                <span asp-validation-for="LoaiHD" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Trạng thái hoạt động (Chỉ Admin được đổi trực tiếp; BCN giữ nguyên trạng thái chờ Admin duyệt) -->
+                            <div class="col-md-6">
+                                <label asp-for="TrangThai" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Trạng thái tiến độ
+                                </label>
+                                @if (User.IsInRole("ADMIN") && (Model.TrangThai == "Chờ duyệt" || Model.TrangThai == "Sắp diễn ra"))
+                                {
+                                    <select asp-for="TrangThai" class="form-select" asp-items="Model.StatusList">
+                                    </select>
+                                }
+                                else
+                                {
+                                    <input type="hidden" asp-for="TrangThai" />
+                                    <input type="text" class="form-control bg-light" value="@Model.TrangThai" readonly />
+                                }
+                                <span asp-validation-for="TrangThai" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Đơn vị chủ trì -->
+                            <div class="col-md-6">
+                                <label asp-for="MaCLBChuTri" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Đơn vị chủ trì (Trưởng BTC)
+                                </label>
+                                @if (User.IsInRole("CHU_NHIEM"))
+                                {
+                                    <input type="hidden" asp-for="MaCLBChuTri" />
+                                    <select class="form-select bg-light" asp-for="MaCLBChuTri" asp-items="Model.ClubList" disabled>
+                                    </select>
+                                }
+                                else
+                                {
+                                    <select asp-for="MaCLBChuTri" class="form-select" asp-items="Model.ClubList">
+                                        <option value="">-- Chọn CLB chủ trì --</option>
+                                    </select>
+                                }
+                                <span asp-validation-for="MaCLBChuTri" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Đơn vị phối hợp -->
+                            <div class="col-md-6">
+                                <label asp-for="MaCLBPhoiHop" class="form-label fw-semibold text-secondary">
+                                    Đơn vị phối hợp (Đồng tổ chức)
+                                </label>
+                                <select asp-for="MaCLBPhoiHop" class="form-select" asp-items="Model.ClubList">
+                                    <option value="">-- Không có đơn vị phối hợp --</option>
+                                </select>
+                                <span asp-validation-for="MaCLBPhoiHop" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Địa điểm -->
+                            <div class="col-12">
+                                <label asp-for="DiaDiem" class="form-label fw-semibold text-secondary">
+                                    Địa điểm tổ chức
+                                </label>
+                                @if (isApproved)
+                                {
+                                    <input type="hidden" asp-for="DiaDiem" />
+                                    <input type="text" class="form-control bg-light" value="@Model.DiaDiem" readonly />
+                                    <small class="text-muted"><i class="bi bi-lock me-1"></i>Kế hoạch đã được phê duyệt, không thể thay đổi địa điểm.</small>
+                                }
+                                else
+                                {
+                                    <input asp-for="DiaDiem" class="form-control" />
+                                }
+                                <span asp-validation-for="DiaDiem" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ngày bắt đầu -->
+                            <div class="col-md-6">
+                                <label asp-for="NgayBatDau" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Ngày bắt đầu
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                    @if (isApproved)
+                                    {
+                                        <input type="hidden" asp-for="NgayBatDau" />
+                                        <input type="date" class="form-control bg-light" value="@Model.NgayBatDau.ToString("yyyy-MM-dd")" readonly />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="NgayBatDau" type="date" class="form-control" />
+                                    }
+                                </div>
+                                @if (isApproved)
+                                {
+                                    <small class="text-muted"><i class="bi bi-lock me-1"></i>Đã phê duyệt, thời gian cố định.</small>
+                                }
+                                <span asp-validation-for="NgayBatDau" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ngày kết thúc -->
+                            <div class="col-md-6">
+                                <label asp-for="NgayKetThuc" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Ngày kết thúc
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-check"></i></span>
+                                    @if (isApproved)
+                                    {
+                                        <input type="hidden" asp-for="NgayKetThuc" />
+                                        <input type="date" class="form-control bg-light" value="@Model.NgayKetThuc.ToString("yyyy-MM-dd")" readonly />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="NgayKetThuc" type="date" class="form-control" />
+                                    }
+                                </div>
+                                @if (isApproved)
+                                {
+                                    <small class="text-muted"><i class="bi bi-lock me-1"></i>Đã phê duyệt, thời gian cố định.</small>
+                                }
+                                <span asp-validation-for="NgayKetThuc" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ngân sách dự kiến -->
+                            <div class="col-md-6">
+                                <label asp-for="NganSachDuKien" class="form-label fw-semibold text-secondary">
+                                    Kinh phí dự kiến ban đầu (VNĐ)
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">VNĐ</span>
+                                    @if (isApproved)
+                                    {
+                                        <input type="hidden" asp-for="NganSachDuKien" />
+                                        <input type="number" class="form-control bg-light" value="@Model.NganSachDuKien" readonly />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="NganSachDuKien" type="number" step="100000" class="form-control" />
+                                    }
+                                </div>
+                                @if (isApproved)
+                                {
+                                    <small class="text-muted"><i class="bi bi-lock me-1"></i>Đã phê duyệt kinh phí dự kiến.</small>
+                                }
+                                <span asp-validation-for="NganSachDuKien" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ngân sách thực tế / Quyết toán -->
+                            <div class="col-md-6">
+                                <label asp-for="NganSachThucTe" class="form-label fw-semibold text-secondary">
+                                    Kinh phí thực tế quyết toán (VNĐ)
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-primary fw-bold">VNĐ</span>
+                                    @if (!canInputNganSachThucTe)
+                                    {
+                                        <input type="hidden" asp-for="NganSachThucTe" />
+                                        <input type="text" class="form-control bg-light" placeholder="Chỉ quyết toán khi sự kiện kết thúc..." readonly />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="NganSachThucTe" type="number" step="100000" class="form-control fw-semibold" placeholder="Nhập số tiền quyết toán sau sự kiện..." />
+                                    }
+                                </div>
+                                <span asp-validation-for="NganSachThucTe" class="text-danger small"></span>
+                                @if (!canInputNganSachThucTe)
+                                {
+                                    <div class="form-text text-warning small"><i class="bi bi-exclamation-circle me-1"></i>Chỉ được quyết toán khi sự kiện đã kết thúc (ngày kết thúc &le; hôm nay).</div>
+                                }
+                                else
+                                {
+                                    <div class="form-text small">Bắt buộc khi trạng thái là "Đã hoàn thành". Tối đa 150% dự kiến.</div>
+                                }
+                            </div>
+
+                            <!-- Nguồn kinh phí -->
+                            <div class="col-12">
+                                <label asp-for="NguonKinhPhi" class="form-label fw-semibold text-secondary">
+                                    Nguồn kinh phí chi trả
+                                </label>
+                                <input asp-for="NguonKinhPhi" class="form-control" />
+                                <span asp-validation-for="NguonKinhPhi" class="text-danger small"></span>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Model.TenCBDuyet) || Model.NgayDuyet.HasValue)
+                            {
+                                <div class="col-12">
+                                    <div class="p-3 bg-light rounded border small">
+                                        <div class="row">
+                                            <div class="col-sm-6">
+                                                <span class="text-muted">Cán bộ duyệt:</span>
+                                                <strong class="text-dark">@(Model.TenCBDuyet ?? "Chưa rõ")</strong>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <span class="text-muted">Ngày duyệt:</span>
+                                                <strong class="text-dark">@(Model.NgayDuyet?.ToString("dd/MM/yyyy") ?? "-")</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Cảnh báo nghiệp vụ & Trigger SQL -->
+                        <div class="alert alert-warning border-0 bg-warning-subtle p-3 my-4 small text-secondary">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-exclamation-triangle-fill text-warning-emphasis fs-5 mt-n1"></i>
+                                <div>
+                                    <strong class="text-warning-emphasis">Quy định quyết toán & Ràng buộc toàn vẹn:</strong>
+                                    <ul class="mb-0 ps-3 mt-1">
+                                        <li>Trigger <code>TRG_KiemTraNganSachHoatDong</code>: Nếu chuyển sang trạng thái <strong>"Đã hoàn thành"</strong>, bắt buộc phải cập nhật kinh phí thực tế.</li>
+                                        <li>Quy định tài chính: Kinh phí quyết toán thực tế không được vượt quá <strong>150%</strong> kinh phí dự kiến ban đầu.</li>
+                                        <li>Ngày kết thúc không được sớm hơn ngày bắt đầu (Constraint <code>CK_NgayToChuc</code>).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút thao tác -->
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-save-fill me-1"></i>Lưu Thay Đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

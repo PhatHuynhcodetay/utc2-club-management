@@ -1,0 +1,188 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.ActivityFormViewModel
+
+@{
+    ViewData["Title"] = "Lập Kế Hoạch Hoạt Động Mới";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-calendar-plus-fill text-primary me-2"></i>Lập Kế Hoạch Hoạt Động Mới
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Khai báo thông tin sự kiện, phân công đơn vị chủ trì/phối hợp và dự trù ngân sách tổ chức
+            </p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay lại danh sách</span>
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-file-earmark-text-fill me-2"></i>Thông tin hồ sơ sự kiện
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <div class="row g-3">
+                            <!-- Mã hoạt động -->
+                            <div class="col-md-4">
+                                <label asp-for="MaHD" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Mã hoạt động
+                                </label>
+                                <input asp-for="MaHD" class="form-control" />
+                                <span asp-validation-for="MaHD" class="text-danger small"></span>
+                                <div class="form-text small">Mã định danh sự kiện (Ví dụ: HD11, HD12...).</div>
+                            </div>
+
+                            <!-- Tên hoạt động -->
+                            <div class="col-md-8">
+                                <label asp-for="TenHD" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Tên hoạt động sự kiện
+                                </label>
+                                <input asp-for="TenHD" class="form-control" placeholder="Nhập tên chi tiết sự kiện..." />
+                                <span asp-validation-for="TenHD" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Loại hoạt động -->
+                            <div class="col-md-6">
+                                <label asp-for="LoaiHD" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Loại hoạt động
+                                </label>
+                                <select asp-for="LoaiHD" class="form-select" asp-items="Model.TypeList">
+                                </select>
+                                <span asp-validation-for="LoaiHD" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Địa điểm -->
+                            <div class="col-md-6">
+                                <label asp-for="DiaDiem" class="form-label fw-semibold text-secondary">
+                                    Địa điểm tổ chức
+                                </label>
+                                <input asp-for="DiaDiem" class="form-control" placeholder="Ví dụ: Hội trường D, Sảnh E, Sân cỏ nhân tạo..." />
+                                <span asp-validation-for="DiaDiem" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Đơn vị chủ trì -->
+                            <div class="col-md-6">
+                                <label asp-for="MaCLBChuTri" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Đơn vị chủ trì tổ chức (Trưởng BTC)
+                                </label>
+                                @if (User.IsInRole("CHU_NHIEM"))
+                                {
+                                    <input type="hidden" asp-for="MaCLBChuTri" />
+                                    <select class="form-select bg-light" asp-for="MaCLBChuTri" asp-items="Model.ClubList" disabled>
+                                    </select>
+                                    <div class="form-text small">Tự động gắn CLB của Ban Chủ Nhiệm làm đơn vị chủ trì (trạng thái mặc định: Chờ duyệt).</div>
+                                }
+                                else
+                                {
+                                    <select asp-for="MaCLBChuTri" class="form-select" asp-items="Model.ClubList">
+                                        <option value="">-- Chọn CLB / Đội / Nhóm chủ trì --</option>
+                                    </select>
+                                    <div class="form-text small">Tổ chức chịu trách nhiệm chính về sự kiện.</div>
+                                }
+                                <span asp-validation-for="MaCLBChuTri" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Đơn vị phối hợp -->
+                            <div class="col-md-6">
+                                <label asp-for="MaCLBPhoiHop" class="form-label fw-semibold text-secondary">
+                                    Đơn vị phối hợp (Đồng tổ chức)
+                                </label>
+                                <select asp-for="MaCLBPhoiHop" class="form-select" asp-items="Model.ClubList">
+                                    <option value="">-- Không có đơn vị phối hợp --</option>
+                                </select>
+                                <span asp-validation-for="MaCLBPhoiHop" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Thời gian: Ngày bắt đầu -->
+                            <div class="col-md-6">
+                                <label asp-for="NgayBatDau" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Ngày bắt đầu
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                    <input asp-for="NgayBatDau" type="date" class="form-control" />
+                                </div>
+                                <span asp-validation-for="NgayBatDau" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Thời gian: Ngày kết thúc -->
+                            <div class="col-md-6">
+                                <label asp-for="NgayKetThuc" class="form-label fw-semibold text-secondary">
+                                    <span class="text-danger">*</span> Ngày kết thúc
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-check"></i></span>
+                                    <input asp-for="NgayKetThuc" type="date" class="form-control" />
+                                </div>
+                                <span asp-validation-for="NgayKetThuc" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ngân sách dự kiến -->
+                            <div class="col-md-6">
+                                <label asp-for="NganSachDuKien" class="form-label fw-semibold text-secondary">
+                                    Dự trù kinh phí (VNĐ)
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">VNĐ</span>
+                                    <input asp-for="NganSachDuKien" type="number" step="100000" class="form-control" placeholder="Ví dụ: 10000000" />
+                                </div>
+                                <span asp-validation-for="NganSachDuKien" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Nguồn kinh phí -->
+                            <div class="col-md-6">
+                                <label asp-for="NguonKinhPhi" class="form-label fw-semibold text-secondary">
+                                    Nguồn kinh phí
+                                </label>
+                                <input asp-for="NguonKinhPhi" class="form-control" placeholder="Ví dụ: Nhà trường cấp, Quỹ CLB, Tài trợ doanh nghiệp..." />
+                                <span asp-validation-for="NguonKinhPhi" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Lưu ý nghiệp vụ & Bẫy lỗi Trigger SQL -->
+                        <div class="alert alert-info border-0 bg-primary-subtle p-3 my-4 small text-secondary">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-shield-check text-primary fs-5 mt-n1"></i>
+                                <div>
+                                    <strong class="text-primary">Quy định thẩm định & Trigger CSDL:</strong>
+                                    <ul class="mb-0 ps-3 mt-1">
+                                        <li>Ràng buộc toàn vẹn ngày tổ chức: Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu (Constraint <code>CK_NgayToChuc</code>).</li>
+                                        <li>Trigger <code>TRG_KiemTraNganSachHoatDong</code> sẽ kiểm tra ngân sách không âm. Kế hoạch mới sẽ ở trạng thái <strong>"Chờ duyệt"</strong> để Cán bộ Đoàn/Hội thẩm định ở Task 4.2.</li>
+                                        <li>Hệ thống tự động liên kết đơn vị chủ trì vào bảng phân công <code>TO_CHUC</code>.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút thao tác -->
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-check-circle-fill me-1"></i>Xác Nhận Tạo Kế Hoạch
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

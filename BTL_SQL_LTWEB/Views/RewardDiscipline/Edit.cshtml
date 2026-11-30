@@ -1,0 +1,123 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.RewardDisciplineFormViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Quyết Định Khen Thưởng / Kỷ Luật";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-pencil-square text-primary me-2"></i>Chỉnh Sửa Quyết Định
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Cập nhật thông tin quyết định khen thưởng hoặc kỷ luật (giữ nguyên loại quyết định và đối tượng thụ hưởng).
+            </p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="bi bi-file-earmark-text me-2"></i>Thông Tin Quyết Định
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" asp-action="Edit">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="OriginalSoQuyetDinh" />
+                        <input type="hidden" asp-for="LoaiQuyetDinh" />
+                        <input type="hidden" asp-for="LoaiDoiTuong" />
+                        <input type="hidden" asp-for="MaSV" />
+                        <input type="hidden" asp-for="MaCLB" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="SoQuyetDinh" class="form-label fw-semibold text-secondary small">
+                                    Số quyết định <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="SoQuyetDinh" class="form-control" required />
+                                <span asp-validation-for="SoQuyetDinh" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="NgayBanHanh" class="form-label fw-semibold text-secondary small">
+                                    Ngày ban hành <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="NgayBanHanh" type="date"
+                                       value="@Model.NgayBanHanh.ToString("yyyy-MM-dd")"
+                                       class="form-control" required />
+                                <span asp-validation-for="NgayBanHanh" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">Phân loại quyết định (Đã khóa)</label>
+                                <input type="text" class="form-control bg-light" value="@Model.LoaiQuyetDinh" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CapBanHanh" class="form-label fw-semibold text-secondary small">
+                                    Cấp / Đơn vị ban hành <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="CapBanHanh" class="form-control" list="capBanHanhOptions" required />
+                                <datalist id="capBanHanhOptions">
+                                    <option value="Đoàn trường">Đoàn trường UTC2</option>
+                                    <option value="Hội Sinh viên">Hội Sinh viên UTC2</option>
+                                    <option value="Nhà trường">Trường Đại học GTVT - Phân hiệu tại TP.HCM</option>
+                                    <option value="Thành Đoàn">Thành Đoàn TP. Hồ Chí Minh</option>
+                                    <option value="Ban Giám đốc">Ban Giám đốc Phân hiệu</option>
+                                </datalist>
+                                <span asp-validation-for="CapBanHanh" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="HinhThuc" class="form-label fw-semibold text-secondary small">
+                                Hình thức khen thưởng / kỷ luật <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="HinhThuc" class="form-control" list="hinhThucOptions" required />
+                            <datalist id="hinhThucOptions">
+                                <option value="Giấy khen">Giấy khen cấp trường / Đoàn - Hội</option>
+                                <option value="Bằng khen">Bằng khen cấp Thành đoàn / Bộ GTVT</option>
+                                <option value="Cúp / Kỷ niệm chương">Cúp lưu niệm / Kỷ niệm chương</option>
+                                <option value="Khiển trách">Khiển trách trước toàn trường</option>
+                                <option value="Cảnh cáo">Cảnh cáo kỷ luật</option>
+                                <option value="Đình chỉ sinh hoạt">Đình chỉ tham gia hoạt động</option>
+                            </datalist>
+                            <span asp-validation-for="HinhThuc" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-secondary small">Đối tượng thụ hưởng (Đã khóa)</label>
+                            <input type="text" class="form-control bg-light" value="@Model.TargetDisplay" readonly />
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="LyDo" class="form-label fw-semibold text-secondary small">
+                                Lý do / Nội dung chi tiết quyết định <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="LyDo" class="form-control" rows="3" required></textarea>
+                            <span asp-validation-for="LyDo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                                <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
+                                <i class="bi bi-save me-1"></i>Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

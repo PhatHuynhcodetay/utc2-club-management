@@ -1,0 +1,30 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.DashboardViewModel
+@{
+    string pageTitle = Model.CurrentPortalRole switch
+    {
+        "ADMIN" => "Dashboard Thống kê & Điều hành Toàn trường",
+        "CHU_NHIEM" => $"Điều hành CLB - {Model.LeaderData.TenCLB}",
+        "SINH_VIEN" => "Trang chủ Sinh viên - Cổng thông tin CLB UTC2",
+        _ => "Trang chủ - Cổng thông tin CLB UTC2"
+    };
+    ViewData["Title"] = pageTitle;
+}
+
+@if (Model.CurrentPortalRole == "ADMIN")
+{
+    <partial name="_AdminDashboardPartial" model="Model" />
+    <partial name="_BudgetAnalyticsPartial" model="Model" />
+}
+else if (Model.CurrentPortalRole == "CHU_NHIEM")
+{
+    <partial name="_ClubLeaderDashboardPartial" model="Model" />
+    <partial name="_BudgetAnalyticsPartial" model="Model" />
+}
+else if (Model.CurrentPortalRole == "SINH_VIEN")
+{
+    <partial name="_StudentPortalPartial" model="Model" />
+}
+else
+{
+    <partial name="_GuestLandingPartial" model="Model" />
+}

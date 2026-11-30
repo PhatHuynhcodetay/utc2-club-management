@@ -1,0 +1,270 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.RewardDisciplineFormViewModel
+
+@{
+    ViewData["Title"] = "Ban Hành Quyết Định Khen Thưởng & Kỷ Luật";
+}
+
+<div class="container-fluid px-0">
+    <!-- TIÊU ĐỀ TRANG -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-file-earmark-plus-fill text-primary me-2"></i>Ban Hành Quyết Định
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Lập hồ sơ và ban hành quyết định biểu dương khen thưởng hoặc xử lý kỷ luật đối với Cá nhân / Tập thể
+            </p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary shadow-sm fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+            </a>
+        </div>
+    </div>
+
+    <!-- FORM BAN HÀNH QUYẾT ĐỊNH -->
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-pencil-square me-2"></i>Thông Tin Quyết Định Khen Thưởng / Kỷ Luật
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post" id="rewardDisciplineForm">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                        <!-- 1. HÀNG 1: SỐ QUYẾT ĐỊNH & NGÀY BAN HÀNH -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="SoQuyetDinh" class="form-label fw-semibold text-secondary small">
+                                    Số quyết định <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted">
+                                        <i class="bi bi-hash"></i>
+                                    </span>
+                                    <input asp-for="SoQuyetDinh" 
+                                           class="form-control" 
+                                           placeholder="Ví dụ: 120/QĐ-ĐTN, 45/QĐ-HSV..." 
+                                           required />
+                                </div>
+                                <span asp-validation-for="SoQuyetDinh" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="NgayBanHanh" class="form-label fw-semibold text-secondary small">
+                                    Ngày ban hành / cấp <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </span>
+                                    <input asp-for="NgayBanHanh" 
+                                           type="date" 
+                                           class="form-control" 
+                                           required />
+                                </div>
+                                <span asp-validation-for="NgayBanHanh" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 2. HÀNG 2: PHÂN LOẠI & HÌNH THỨC -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="LoaiQuyetDinh" class="form-label fw-semibold text-secondary small">
+                                    Phân loại quyết định <span class="text-danger">*</span>
+                                </label>
+                                <div class="d-flex gap-3 pt-1">
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="radio" 
+                                               asp-for="LoaiQuyetDinh" 
+                                               id="typeReward" 
+                                               value="Khen thưởng" 
+                                               checked />
+                                        <label class="form-check-label text-success fw-semibold" for="typeReward">
+                                            <i class="bi bi-trophy-fill me-1"></i>Khen thưởng
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="radio" 
+                                               asp-for="LoaiQuyetDinh" 
+                                               id="typeDiscipline" 
+                                               value="Kỷ luật" />
+                                        <label class="form-check-label text-danger fw-semibold" for="typeDiscipline">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Kỷ luật
+                                        </label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="LoaiQuyetDinh" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="CapBanHanh" class="form-label fw-semibold text-secondary small">
+                                    Cấp / Đơn vị ban hành <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted">
+                                        <i class="bi bi-building"></i>
+                                    </span>
+                                    <input asp-for="CapBanHanh" 
+                                           class="form-control" 
+                                           list="capBanHanhOptions" 
+                                           placeholder="Chọn hoặc nhập cấp ban hành..." 
+                                           required />
+                                    <datalist id="capBanHanhOptions">
+                                        <option value="Đoàn trường">Đoàn trường UTC2</option>
+                                        <option value="Hội Sinh viên">Hội Sinh viên UTC2</option>
+                                        <option value="Nhà trường">Trường Đại học GTVT - Phân hiệu tại TP.HCM</option>
+                                        <option value="Thành Đoàn">Thành Đoàn TP. Hồ Chí Minh</option>
+                                        <option value="Ban Giám đốc">Ban Giám đốc Phân hiệu</option>
+                                    </datalist>
+                                </div>
+                                <span asp-validation-for="CapBanHanh" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 3. HÀNG 3: HÌNH THỨC -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label asp-for="HinhThuc" class="form-label fw-semibold text-secondary small">
+                                    Hình thức khen thưởng / kỷ luật <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted">
+                                        <i class="bi bi-card-checklist"></i>
+                                    </span>
+                                    <input asp-for="HinhThuc" 
+                                           class="form-control" 
+                                           list="hinhThucOptions" 
+                                           placeholder="Ví dụ: Giấy khen, Bằng khen, Cảnh cáo, Khiển trách..." 
+                                           required />
+                                    <datalist id="hinhThucOptions">
+                                        <option value="Giấy khen">Giấy khen cấp trường / Đoàn - Hội</option>
+                                        <option value="Bằng khen">Bằng khen cấp Thành đoàn / Bộ GTVT</option>
+                                        <option value="Cúp / Kỷ niệm chương">Cúp lưu niệm / Kỷ niệm chương</option>
+                                        <option value="Khiển trách">Khiển trách trước toàn trường</option>
+                                        <option value="Cảnh cáo">Cảnh cáo kỷ luật</option>
+                                        <option value="Đình chỉ sinh hoạt">Đình chỉ tham gia hoạt động</option>
+                                    </datalist>
+                                </div>
+                                <span asp-validation-for="HinhThuc" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="text-secondary opacity-25 my-4" />
+
+                        <!-- 4. KHỐI CHỌN ĐỐI TƯỢNG THỤ HƯỞNG (XOR CONSTRAINT) -->
+                        <div class="bg-light p-3 rounded border mb-4">
+                            <label class="form-label fw-bold text-dark mb-2">
+                                <i class="bi bi-people-fill text-primary me-2"></i>Chọn Đối tượng Thụ hưởng (Ràng buộc XOR)
+                            </label>
+                            <p class="text-muted small mb-3">
+                                Theo quy tắc cơ sở dữ liệu (<code>CK_DoiTuongKhenThuong</code>): Một quyết định chỉ được áp dụng cho <strong>Cá nhân sinh viên</strong> hoặc <strong>Tập thể CLB</strong>.
+                            </p>
+
+                            <!-- 2 Radio Buttons chuyển đổi đối tượng -->
+                            <div class="d-flex flex-wrap gap-4 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" 
+                                           type="radio" 
+                                           asp-for="LoaiDoiTuong" 
+                                           id="radioTargetCaNhan" 
+                                           value="CaNhan" 
+                                           checked />
+                                    <label class="form-check-label fw-semibold text-primary" for="radioTargetCaNhan">
+                                        <i class="bi bi-person-fill me-1"></i>Cá nhân sinh viên
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" 
+                                           type="radio" 
+                                           asp-for="LoaiDoiTuong" 
+                                           id="radioTargetTapThe" 
+                                           value="TapThe" />
+                                    <label class="form-check-label fw-semibold text-warning-emphasis" for="radioTargetTapThe">
+                                        <i class="bi bi-people-fill me-1"></i>Tập thể CLB / Đội / Nhóm
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Dropdown chọn Cá nhân Sinh viên -->
+                            <div id="groupTargetStudent" class="mb-2">
+                                <label asp-for="MaSV" class="form-label small fw-semibold text-secondary">
+                                    Chọn sinh viên nhận quyết định <span class="text-danger">*</span>
+                                </label>
+                                <select id="selectRewardStudent" 
+                                        asp-for="MaSV" 
+                                        class="form-select" 
+                                        asp-items="Model.SinhVienList">
+                                    <option value="">-- Chọn sinh viên thụ hưởng --</option>
+                                </select>
+                                <span asp-validation-for="MaSV" class="text-danger small"></span>
+
+                                <!-- Chọn CLB áp dụng khi ban hành quyết định Kỷ luật cá nhân -->
+                                <div id="groupDisciplineClub" class="mt-3 p-2 rounded border border-danger-subtle bg-danger-subtle d-none">
+                                    <label asp-for="MaCLBKyluat" class="form-label small fw-semibold text-danger">
+                                        <i class="bi bi-building-exclamation me-1"></i>CLB áp dụng kỷ luật (nếu buộc rời / đình chỉ)
+                                    </label>
+                                    <select id="selectDisciplineClub"
+                                            asp-for="MaCLBKyluat"
+                                            class="form-select">
+                                        <option value="">-- Không áp dụng vào CLB cụ thể --</option>
+                                    </select>
+                                    <div id="disciplineClubEmptyNotice" class="form-text text-warning-emphasis small d-none">
+                                        Sinh viên này hiện chưa tham gia CLB / Đội / Nhóm nào.
+                                    </div>
+                                    <span asp-validation-for="MaCLBKyluat" class="text-danger small d-block"></span>
+                                    <div class="form-text text-danger-emphasis small">
+                                        Nếu hình thức/lý do có "Buộc thôi sinh hoạt" / "Buộc rời" / "Khai trừ", hệ thống tự động gọi <code>sp_CapNhatRoiCLB</code>; nếu "Đình chỉ", hệ thống đóng chức vụ và chuyển trạng thái tham gia sang Tạm nghỉ.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dropdown chọn Tập thể CLB -->
+                            <div id="groupTargetClub" class="mb-2" style="display: none;">
+                                <label asp-for="MaCLB" class="form-label small fw-semibold text-secondary">
+                                    Chọn CLB / Đội / Nhóm nhận quyết định <span class="text-danger">*</span>
+                                </label>
+                                <select id="selectRewardClub" 
+                                        asp-for="MaCLB" 
+                                        class="form-select" 
+                                        asp-items="Model.ClbList">
+                                    <option value="">-- Chọn CLB / Đội / Nhóm thụ hưởng --</option>
+                                </select>
+                                <span asp-validation-for="MaCLB" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 5. HÀNG 5: NỘI DUNG / LÝ DO -->
+                        <div class="mb-4">
+                            <label asp-for="LyDo" class="form-label fw-semibold text-secondary small">
+                                Lý do / Nội dung chi tiết quyết định <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="LyDo" 
+                                      class="form-control" 
+                                      rows="3" 
+                                      placeholder="Ghi rõ lý do khen thưởng, thành tích đóng góp hoặc hành vi vi phạm kỷ luật..." 
+                                      required></textarea>
+                            <span asp-validation-for="LyDo" class="text-danger small"></span>
+                        </div>
+
+                        <!-- NÚT LƯU & QUAY LẠI -->
+                        <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                                <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
+                                <i class="bi bi-save me-1"></i>Lưu Quyết Định
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

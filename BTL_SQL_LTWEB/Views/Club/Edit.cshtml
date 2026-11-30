@@ -1,0 +1,182 @@
+
+
+@model BTL_SQL_LTWEB.Models.ViewModels.ClubFormViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa CLB / Đội / Nhóm";
+    bool isChuNhiem = User.IsInRole("CHU_NHIEM");
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <!-- TIÊU ĐỀ TRANG -->
+        <div class="d-flex align-items-center mb-4">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-3" title="Quay lại danh sách">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h3 class="fw-bold mb-0" style="color: var(--utc-primary);">
+                    <i class="bi bi-pencil-square me-2" style="color: var(--utc-accent);"></i>Chỉnh Sửa Tổ Chức: @Model.Club.TenCLB
+                </h3>
+                <small class="text-muted">Cập nhật thông tin phân loại, cán bộ phụ trách hoặc trạng thái hoạt động</small>
+            </div>
+        </div>
+
+        <!-- THẺ FORM NHẬP LIỆU -->
+        <div class="card utc-card shadow-sm">
+            <div class="utc-card-header bg-light">
+                <h5 class="mb-0 fs-6 fw-bold text-primary">
+                    <i class="bi bi-card-text me-2"></i>Biểu mẫu cập nhật tổ chức
+                </h5>
+                <span class="badge bg-secondary font-monospace">Mã CLB: @Model.Club.MaCLB</span>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" asp-route-id="@Model.Club.MaCLB" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                    <!-- MÃ TỔ CHỨC (KHÓA CHÍNH - READONLY) VÀ PHÂN LOẠI -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label asp-for="Club.MaCLB" class="form-label fw-bold">Mã Tổ Chức</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+                                <input asp-for="Club.MaCLB" class="form-control bg-light font-monospace text-uppercase" readonly />
+                            </div>
+                            <div class="form-text text-muted">Mã tổ chức là khóa chính không thể thay đổi.</div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label asp-for="Club.PhanLoai" class="form-label fw-bold">
+                                Loại Hình Tổ Chức <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">
+                                    <i class="bi bi-diagram-3"></i>
+                                </span>
+                                @if (isChuNhiem)
+                                {
+                                    <select asp-for="Club.PhanLoai" asp-items="Model.PhanLoaiList" class="form-select bg-light" disabled></select>
+                                    <input type="hidden" asp-for="Club.PhanLoai" />
+                                }
+                                else
+                                {
+                                    <select asp-for="Club.PhanLoai" asp-items="Model.PhanLoaiList" class="form-select"></select>
+                                }
+                            </div>
+                            <span asp-validation-for="Club.PhanLoai" class="text-danger small d-block mt-1"></span>
+                        </div>
+                    </div>
+
+                    <!-- TÊN CLB / ĐỘI / NHÓM -->
+                    <div class="mb-3">
+                        <label asp-for="Club.TenCLB" class="form-label fw-bold">
+                            Tên Đầy Đủ Của Tổ Chức <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted">
+                                <i class="bi bi-buildings"></i>
+                            </span>
+                            <input asp-for="Club.TenCLB" class="form-control" 
+                                   placeholder="Ví dụ: Câu lạc bộ Sáng tạo Kỹ thuật UTC2" maxlength="150" />
+                        </div>
+                        <span asp-validation-for="Club.TenCLB" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <!-- CÁN BỘ PHỤ TRÁCH -->
+                    <div class="mb-3">
+                        <label asp-for="Club.MaCB" class="form-label fw-bold">
+                            Cán Bộ Phụ Trách / Cố Vấn
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted">
+                                <i class="bi bi-person-badge-fill text-primary"></i>
+                            </span>
+                            @if (isChuNhiem)
+                            {
+                                <select asp-for="Club.MaCB" asp-items="Model.OfficerList" class="form-select bg-light" disabled></select>
+                                <input type="hidden" asp-for="Club.MaCB" />
+                            }
+                            else
+                            {
+                                <select asp-for="Club.MaCB" asp-items="Model.OfficerList" class="form-select"></select>
+                            }
+                        </div>
+                        <span asp-validation-for="Club.MaCB" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <!-- NGÀY THÀNH LẬP VÀ TRẠNG THÁI -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Club.NgayThanhLap" class="form-label fw-bold">Ngày Thành Lập</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">
+                                    <i class="bi bi-calendar-event"></i>
+                                </span>
+                                @if (isChuNhiem)
+                                {
+                                    <input asp-for="Club.NgayThanhLap" type="date"
+                                           value="@(Model.Club.NgayThanhLap.HasValue ? Model.Club.NgayThanhLap.Value.ToString("yyyy-MM-dd") : "")"
+                                           class="form-control bg-light" readonly />
+                                }
+                                else
+                                {
+                                    <input asp-for="Club.NgayThanhLap" type="date"
+                                           value="@(Model.Club.NgayThanhLap.HasValue ? Model.Club.NgayThanhLap.Value.ToString("yyyy-MM-dd") : "")"
+                                           class="form-control" />
+                                }
+                            </div>
+                            <span asp-validation-for="Club.NgayThanhLap" class="text-danger small d-block mt-1"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Club.TrangThaiHoatDong" class="form-label fw-bold">
+                                Trạng Thái Hoạt Động <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">
+                                    <i class="bi bi-activity"></i>
+                                </span>
+                                @if (isChuNhiem)
+                                {
+                                    <select asp-for="Club.TrangThaiHoatDong" asp-items="Model.TrangThaiList" class="form-select bg-light" disabled></select>
+                                    <input type="hidden" asp-for="Club.TrangThaiHoatDong" />
+                                }
+                                else
+                                {
+                                    <select asp-for="Club.TrangThaiHoatDong" asp-items="Model.TrangThaiList" class="form-select"></select>
+                                }
+                            </div>
+                            <span asp-validation-for="Club.TrangThaiHoatDong" class="text-danger small d-block mt-1"></span>
+                        </div>
+                    </div>
+
+                    <!-- MỤC ĐÍCH HOẠT ĐỘNG -->
+                    <div class="mb-4">
+                        <label asp-for="Club.MucDich" class="form-label fw-bold">Mục Đích Hoạt Động</label>
+                        <textarea asp-for="Club.MucDich" class="form-control" rows="3" 
+                                  placeholder="Mô tả tôn chỉ, mục đích, định hướng chuyên môn hoặc sở thích của tổ chức..."></textarea>
+                        <span asp-validation-for="Club.MucDich" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <!-- NÚT HÀNH ĐỘNG -->
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                            <i class="bi bi-x-circle me-1"></i>Hủy Bỏ
+                        </a>
+                        <button type="submit" class="btn btn-utc-primary px-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>Cập Nhật Thông Tin
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

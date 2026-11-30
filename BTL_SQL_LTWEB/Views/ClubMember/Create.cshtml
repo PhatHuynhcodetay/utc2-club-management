@@ -1,0 +1,106 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.AddMemberViewModel
+
+@{
+    ViewData["Title"] = "Tiếp Nhận Thành Viên Mới";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-person-plus-fill text-primary me-2"></i>Tiếp Nhận Thành Viên Mới
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Ghi nhận sinh viên tham gia tổ chức Câu lạc bộ / Đội / Nhóm và khởi tạo chức vụ ban đầu
+            </p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay lại danh sách</span>
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h6 class="m-0 fw-bold">
+                        <i class="bi bi-person-badge-fill me-2"></i>Thông tin hồ sơ tiếp nhận
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <!-- Chọn Sinh viên -->
+                        <div class="mb-3">
+                            <label asp-for="MaSV" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Sinh viên tham gia
+                            </label>
+                            <select asp-for="MaSV" class="form-select" asp-items="Model.StudentList">
+                                <option value="">-- Chọn sinh viên --</option>
+                            </select>
+                            <span asp-validation-for="MaSV" class="text-danger small"></span>
+                            <div class="form-text small">Tìm và chọn sinh viên theo Mã SV, Họ tên hoặc Lớp sinh hoạt.</div>
+                        </div>
+
+                        <!-- Chọn Câu lạc bộ / Đội / Nhóm -->
+                        <div class="mb-3">
+                            <label asp-for="MaCLB" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Câu lạc bộ / Đội / Nhóm tiếp nhận
+                            </label>
+                            <select asp-for="MaCLB" class="form-select" asp-items="Model.ClubList">
+                                <option value="">-- Chọn CLB / Đội / Nhóm --</option>
+                            </select>
+                            <span asp-validation-for="MaCLB" class="text-danger small"></span>
+                            <div class="form-text small">Chỉ hiển thị các tổ chức đang trong trạng thái "Đang hoạt động".</div>
+                        </div>
+
+                        <!-- Ngày gia nhập -->
+                        <div class="mb-4">
+                            <label asp-for="NgayGiaNhap" class="form-label fw-semibold text-secondary">
+                                <span class="text-danger">*</span> Ngày chính thức gia nhập
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar-check"></i></span>
+                                <input asp-for="NgayGiaNhap" type="date" class="form-control" />
+                            </div>
+                            <span asp-validation-for="NgayGiaNhap" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Thông báo nghiệp vụ tự động từ Stored Procedure -->
+                        <div class="alert alert-info border-0 bg-primary-subtle p-3 mb-4 small text-secondary">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-info-circle-fill text-primary fs-5 mt-n1"></i>
+                                <div>
+                                    <strong class="text-primary">Quy trình tự động hóa qua Stored Procedure:</strong>
+                                    <ul class="mb-0 ps-3 mt-1">
+                                        <li>Hệ thống tự động kiểm tra xem sinh viên có đang tham gia CLB này hay chưa (chống trùng lặp).</li>
+                                        <li>Tự động ghi nhận chức vụ ban đầu <strong>"Thành viên"</strong> cho nhiệm kỳ hiện tại trong bảng Lịch sử chức vụ.</li>
+                                        <li>Xếp loại hoạt động ban đầu được đặt mặc định là <strong>"Chưa đánh giá"</strong>.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút lưu -->
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-check-circle-fill me-1"></i>Xác Nhận Tiếp Nhận
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

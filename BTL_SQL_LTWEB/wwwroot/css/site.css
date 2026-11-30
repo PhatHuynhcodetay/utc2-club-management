@@ -1,0 +1,1078 @@
+/* ==============================================================================
+   HỆ THỐNG QUẢN LÝ CLB - ĐỘI - NHÓM UTC2 (SITE.CSS)
+   Màu sắc chuẩn nhận diện UTC2:
+   - Màu chủ đạo Header / Brand: #211747 (Tím than UTC2)
+   - Màu điểm nhấn / Accent: #F7B928 (Vàng UTC2)
+   - Màu nút hành động / Action: #0072BC (Xanh dương UTC2)
+   - Màu nền giao diện: #F4F6F9
+   ============================================================================== */
+
+:root {
+  --utc-primary: #211747;
+  --utc-primary-dark: #170f33;
+  --utc-primary-light: #2e2160;
+  --utc-accent: #F7B928;
+  --utc-accent-hover: #e5aa20;
+  --utc-blue: #0072BC;
+  --utc-blue-hover: #005f9e;
+  --utc-bg-body: #F4F6F9;
+  --utc-card-bg: #FFFFFF;
+  --utc-border-color: #E2E8F0;
+  --utc-text-main: #2D3748;
+  --utc-text-muted: #718096;
+  --utc-sidebar-width: 260px;
+  --utc-header-height: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--utc-bg-body);
+  color: var(--utc-text-main);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- TOP NAVBAR / HEADER --- */
+.utc-topbar {
+  background-color: var(--utc-primary);
+  height: var(--utc-header-height);
+  width: 100%;
+  max-width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  overflow: hidden;
+}
+
+.utc-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: #FFFFFF;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.utc-brand:hover {
+  color: #FFFFFF;
+}
+
+.utc-brand-logo {
+  height: 44px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: #FFFFFF;
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
+.utc-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.utc-sub-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--utc-accent);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.utc-main-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.utc-sidebar-toggle-btn {
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  font-size: 1.4rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  margin-right: 0.75rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.utc-sidebar-toggle-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--utc-accent);
+}
+
+.utc-user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.utc-user-profile:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+.utc-avatar-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--utc-blue), var(--utc-accent));
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* --- APP WRAPPER LAYOUT --- */
+.utc-app-wrapper {
+  display: flex;
+  min-height: calc(100vh - var(--utc-header-height));
+  margin-top: var(--utc-header-height);
+  flex: 1;
+}
+
+/* --- SIDEBAR NAVIGATION --- */
+.utc-sidebar {
+  width: var(--utc-sidebar-width);
+  background-color: var(--utc-primary);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: var(--utc-header-height);
+  bottom: 0;
+  left: 0;
+  z-index: 1020;
+  overflow-y: auto;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+}
+
+.utc-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.utc-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.utc-sidebar-nav {
+  padding: 1rem 0.75rem 2rem;
+  list-style: none;
+  margin: 0;
+}
+
+.utc-nav-category {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--utc-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 0.9rem 0.75rem 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.utc-nav-item {
+  margin-bottom: 0.25rem;
+}
+
+.utc-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.utc-nav-link i {
+  font-size: 1.15rem;
+  color: var(--utc-accent);
+  transition: transform 0.2s;
+}
+
+.utc-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  transform: translateX(3px);
+}
+
+.utc-nav-link:hover i {
+  color: #FFFFFF;
+}
+
+.utc-nav-link.active {
+  background: linear-gradient(90deg, rgba(247, 185, 40, 0.2), rgba(0, 114, 188, 0.25));
+  color: #FFFFFF;
+  font-weight: 600;
+  border-left: 4px solid var(--utc-accent);
+}
+
+.utc-nav-link.active i {
+  color: var(--utc-accent);
+}
+
+/* --- MAIN CONTENT CONTAINER --- */
+.utc-main-content {
+  flex: 1;
+  margin-left: var(--utc-sidebar-width);
+  padding: 0;
+  background-color: var(--utc-bg-body);
+  min-height: calc(100vh - var(--utc-header-height));
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.utc-page-body {
+  flex: 1 0 auto;
+  padding: 1.75rem;
+}
+
+/* --- BUTTONS & ACTION CONTROLS --- */
+.btn-primary, .btn-utc-primary {
+  background-color: var(--utc-blue) !important;
+  border-color: var(--utc-blue) !important;
+  color: #FFFFFF !important;
+  font-weight: 500;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 114, 188, 0.2);
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover, .btn-utc-primary:hover {
+  background-color: var(--utc-blue-hover) !important;
+  border-color: var(--utc-blue-hover) !important;
+  box-shadow: 0 4px 8px rgba(0, 114, 188, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-utc-gold {
+  background-color: var(--utc-accent) !important;
+  border-color: var(--utc-accent) !important;
+  color: var(--utc-primary) !important;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.btn-utc-gold:hover {
+  background-color: var(--utc-accent-hover) !important;
+  border-color: var(--utc-accent-hover) !important;
+  color: var(--utc-primary-dark) !important;
+}
+
+.btn-utc-navy {
+  background-color: var(--utc-primary) !important;
+  border-color: var(--utc-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-utc-navy:hover {
+  background-color: var(--utc-primary-dark) !important;
+  border-color: var(--utc-primary-dark) !important;
+}
+
+/* --- CARDS & PANELS --- */
+.card, .utc-card {
+  background-color: var(--utc-card-bg);
+  border: 1px solid var(--utc-border-color);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+
+.utc-card-header {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--utc-border-color);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.utc-card-header h5 {
+  margin: 0;
+  font-weight: 700;
+  color: var(--utc-primary);
+}
+
+/* --- BADGES & STATUS TAGS --- */
+.badge-active {
+  background-color: #DEF7EC;
+  color: #03543F;
+}
+
+.badge-pending {
+  background-color: #FEF08A;
+  color: #854D0E;
+}
+
+.badge-rejected {
+  background-color: #FDE8E8;
+  color: #9B1C1C;
+}
+
+.badge-completed {
+  background-color: #E1EFFE;
+  color: #1E429F;
+}
+
+/* --- TOAST & ALERT MESSAGES --- */
+.utc-alert {
+  border-radius: 8px;
+  border: none;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.utc-alert i {
+  font-size: 1.35rem;
+}
+
+/* --- FOOTER CHUẨN NHẬN DIỆN WEB TRƯỜNG UTC2 --- */
+.utc-footer {
+  background-color: var(--utc-primary);
+  color: #FFFFFF;
+  padding: 2.25rem 2rem 1.25rem;
+  margin-top: auto;
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  width: 100%;
+  border-top: 3px solid var(--utc-accent);
+  border-radius: 0 !important;
+  position: static !important;
+  line-height: 1.5 !important;
+  font-size: 0.9rem;
+}
+
+.utc-footer-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.utc-footer-school-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.2px;
+  line-height: 1.35;
+}
+
+.utc-footer-school-sub {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.utc-footer-address {
+  font-size: 0.825rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 0.4rem;
+  line-height: 1.4;
+}
+
+.utc-footer-heading {
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 0.4rem;
+}
+
+.utc-footer-phone {
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+
+.utc-footer-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  width: 88px;
+  height: 88px;
+  padding: 8px;
+  text-align: center;
+  color: #FFFFFF;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+  text-decoration: none;
+}
+
+.utc-footer-badge:hover {
+  border-color: var(--utc-accent);
+  color: #FFFFFF;
+  transform: scale(1.04);
+}
+
+.utc-footer-badge-title {
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.utc-footer-badge-sub {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--utc-accent);
+  margin-top: 2px;
+}
+
+.utc-footer-divider {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  margin: 1.25rem 0;
+}
+
+.utc-footer-links {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+
+.utc-footer-links li {
+  margin-bottom: 0.45rem;
+}
+
+.utc-footer-links a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.utc-footer-links a:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.utc-footer-social-link {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s ease;
+}
+
+.utc-footer-social-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.utc-footer-social-link i {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+  margin-right: 0.5rem;
+}
+
+.utc-footer-bottom {
+  font-size: 0.825rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.utc-footer-bottom a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+}
+
+.utc-footer-bottom a:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+@media (max-width: 991.98px) {
+  .utc-footer {
+    padding: 1.75rem 1rem 1rem;
+    margin: 0;
+  }
+}
+
+/* --- RESPONSIVE SIDEBAR (MOBILE & TABLET) --- */
+@media (max-width: 991.98px) {
+  .utc-sidebar {
+    position: fixed;
+    top: var(--utc-header-height);
+    left: 0;
+    bottom: 0;
+    z-index: 1045;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .utc-sidebar.sidebar-open,
+  .utc-sidebar.show {
+    transform: translateX(0);
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .utc-main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .utc-page-body {
+    padding: 0.75rem 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .utc-sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: var(--utc-header-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+  }
+
+  .utc-sidebar-overlay.sidebar-open,
+  .utc-sidebar-overlay.show {
+    display: block;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .utc-topbar {
+    padding: 0 0.75rem;
+  }
+
+  .utc-sidebar-toggle-btn {
+    margin-right: 0.4rem;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .utc-brand-logo {
+    height: 36px;
+  }
+
+  .utc-sub-title {
+    display: none;
+  }
+
+  .utc-main-title {
+    font-size: 0.95rem;
+  }
+}
+
+.utc-main-content,
+.utc-main-content .row > *,
+.utc-dashboard-card,
+.utc-kpi-card,
+.utc-analytics-chart-wrap {
+  min-width: 0;
+}
+
+.utc-analytics-chart-wrap canvas {
+  max-width: 100% !important;
+}
+
+/* --- TRẠNG THÁI THU GỌN / ẨN HIỆN SIDEBAR TRÊN DESKTOP (PC & LAPTOP) --- */
+@media (min-width: 992px) {
+  body.sidebar-collapsed .utc-sidebar {
+    transform: translateX(-100%);
+  }
+
+  body.sidebar-collapsed .utc-main-content {
+    margin-left: 0;
+  }
+}
+
+/* --- DASHBOARD THỐNG KÊ (KPI CARDS, CHARTS & TABLES) --- */
+.utc-kpi-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 1px solid var(--utc-border-color);
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  height: 100%;
+}
+
+.utc-kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.utc-kpi-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.utc-kpi-icon-blue {
+  background: rgba(0, 114, 188, 0.12);
+  color: var(--utc-blue);
+}
+
+.utc-kpi-icon-amber {
+  background: rgba(247, 185, 40, 0.18);
+  color: #d99700;
+}
+
+.utc-kpi-icon-emerald {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.utc-kpi-icon-purple {
+  background: rgba(33, 23, 71, 0.12);
+  color: var(--utc-primary);
+}
+
+.utc-kpi-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1E293B;
+  margin-top: 0.25rem;
+}
+
+.utc-kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--utc-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.utc-chart-container {
+  position: relative;
+  height: 290px;
+  width: 100%;
+}
+
+.utc-dashboard-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 1px solid var(--utc-border-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.utc-dashboard-card .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--utc-border-color);
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.utc-dashboard-card .card-body {
+  padding: 1.25rem;
+  flex: 1;
+}
+
+/* --- BÁO CÁO TỔNG KẾT CLB & ĐỊNH KIỂU IN ẤN A4 (@MEDIA PRINT) --- */
+.utc-report-sheet {
+  background: #FFFFFF;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2.5rem 3rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--utc-border-color);
+  color: #1a1a1a;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.utc-report-header {
+  border-bottom: 2px solid #211747;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.utc-report-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #211747;
+  letter-spacing: 0.5px;
+}
+
+.utc-report-section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #211747;
+  text-transform: uppercase;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.utc-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.utc-report-table th,
+.utc-report-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 0.75rem;
+  vertical-align: middle;
+}
+
+.utc-report-table th {
+  background-color: #f1f5f9;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.utc-report-signature-block {
+  page-break-inside: avoid;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+}
+
+/* @media print: Cấu hình khổ giấy in A4 chuẩn */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm 15mm 15mm;
+  }
+
+  /* Ẩn toàn bộ thành phần giao diện không thuộc nội dung báo cáo */
+  .utc-topbar,
+  .utc-sidebar,
+  .utc-sidebar-overlay,
+  .utc-footer,
+  .utc-report-filter,
+  .btn,
+  .btn-close,
+  header,
+  aside,
+  footer,
+  nav {
+    display: none !important;
+  }
+
+  body, html {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 11pt !important;
+  }
+
+  .utc-app-wrapper,
+  .utc-main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: transparent !important;
+  }
+
+  .utc-report-sheet {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .utc-report-table th {
+    background-color: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .utc-report-table th,
+  .utc-report-table td {
+    border: 1px solid #333333 !important;
+  }
+
+  .utc-report-signature-block {
+    page-break-inside: avoid;
+  }
+}
+
+/* --- MODAL RỜI CLB: HÌNH THỨC & QUICK TAGS (UTC2 THEME) --- */
+.leave-type-option {
+  cursor: pointer;
+  background-color: #FFFFFF;
+  border-color: var(--utc-border-color) !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.leave-type-option:hover {
+  border-color: var(--utc-blue) !important;
+  background-color: rgba(0, 114, 188, 0.04);
+}
+
+.leave-type-option:has(input:checked) {
+  border-color: var(--utc-primary) !important;
+  background-color: rgba(33, 23, 71, 0.04);
+  box-shadow: 0 0 0 2px rgba(33, 23, 71, 0.12);
+}
+
+.leave-type-option:has(#leaveTypeForced:checked) {
+  border-color: #DC3545 !important;
+  background-color: rgba(220, 53, 69, 0.04);
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.15);
+}
+
+.quick-tag-btn {
+  background-color: #F8FAFC;
+  color: var(--utc-primary);
+  border: 1px solid #CBD5E1;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.quick-tag-btn:hover {
+  background-color: rgba(0, 114, 188, 0.08);
+  border-color: var(--utc-blue);
+  color: var(--utc-blue);
+  transform: translateY(-1px);
+}
+
+.quick-tag-btn.active {
+  background-color: var(--utc-primary);
+  border-color: var(--utc-accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(247, 185, 40, 0.45);
+}
+
+.quick-tag-btn.quick-tag-forced {
+  color: #9B1C1C;
+  border-color: #F8B4B4;
+  background-color: #FFF5F5;
+}
+
+.quick-tag-btn.quick-tag-forced:hover {
+  background-color: #FDE8E8;
+  border-color: #DC3545;
+  color: #7F1D1D;
+}
+
+.quick-tag-btn.quick-tag-forced.active {
+  background-color: #DC3545;
+  border-color: var(--utc-accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(247, 185, 40, 0.45);
+}
+
+.leave-info-icon {
+  cursor: help;
+  font-size: 0.9rem;
+  vertical-align: middle;
+  transition: color 0.15s ease;
+}
+
+.leave-info-icon:hover {
+  color: var(--utc-blue) !important;
+}
+
+/* --- AUTH VIEWS & USER PROFILE --- */
+.utc-user-role-subtitle {
+  font-size: 0.72rem;
+  color: var(--utc-accent);
+}
+
+.utc-login-header {
+  background-color: var(--utc-primary);
+  background: linear-gradient(135deg, var(--utc-primary) 0%, var(--utc-blue) 100%);
+  border-bottom: 3px solid var(--utc-accent);
+}
+
+.utc-login-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: rgba(247, 185, 40, 0.2);
+  color: var(--utc-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.utc-denied-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background-color: #FDE8E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.club-purpose-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5em;
+}
+
+/* --- TRANG CHỦ PHÂN QUYỀN (HOME 4 PORTALS) --- */
+.utc-page-title {
+  color: var(--utc-primary);
+  letter-spacing: -0.3px;
+}
+
+/* 1. Student Portal Welcome Banner */
+.utc-student-welcome-card {
+  background: linear-gradient(135deg, var(--utc-primary) 0%, var(--utc-primary-light) 60%, var(--utc-blue) 100%);
+  border-left: 5px solid var(--utc-accent) !important;
+  color: #FFFFFF;
+}
+
+.utc-student-avatar {
+  width: 64px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  font-size: 1.75rem;
+}
+
+/* 2. Guest Landing Hero Banner */
+.utc-guest-hero {
+  background: linear-gradient(135deg, var(--utc-primary) 0%, #181136 50%, var(--utc-blue) 100%);
+  border-bottom: 4px solid var(--utc-accent) !important;
+}
+
+.utc-guest-hero-badge {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* 3. Club Showcase Cards (Guest Landing) */
+.utc-club-showcase-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: #FFFFFF;
+}
+
+.utc-club-showcase-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(33, 23, 71, 0.12) !important;
+  border-color: rgba(0, 114, 188, 0.4) !important;
+}
+
+/* 4. Guest Access Lock State (Public Search & Restricted Pages) */
+.utc-guest-lock-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--utc-border-color);
+  box-shadow: 0 4px 16px rgba(33, 23, 71, 0.06);
+}
+
+.utc-guest-lock-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: rgba(247, 185, 40, 0.15);
+  border: 2px solid rgba(247, 185, 40, 0.4);
+}
+
+/* 5. Budget Analytics Combo Chart (Dashboard ADMIN & CHU_NHIEM) */
+.utc-analytics-chart-wrap {
+  min-height: 360px;
+  height: 380px;
+}
+
+.utc-analytics-loading {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  border-radius: 0.5rem;
+}
+
+.utc-analytics-empty {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+

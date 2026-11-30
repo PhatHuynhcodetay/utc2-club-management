@@ -1,0 +1,368 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.AccountManagementViewModel
+
+@{
+    ViewData["Title"] = "Quản Lý Tài Khoản Hệ Thống";
+    string? currentUsername = User.Identity?.Name;
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-shield-lock-fill text-primary me-2"></i>Quản Lý Tài Khoản Hệ Thống
+            </h1>
+            <p class="text-muted small mb-0 mt-1">
+                Theo dõi tài khoản phân quyền, trạng thái đổi mật khẩu mặc định và hỗ trợ đặt lại mật khẩu cho người dùng.
+            </p>
+        </div>
+    </div>
+
+    <!-- 4 THẺ THỐNG KÊ NHANH -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Tổng tài khoản</span>
+                            <h4 class="mb-0 fw-bold text-gray-900 mt-1">@Model.TotalAccounts</h4>
+                            <div class="small text-warning-emphasis mt-1">
+                                <i class="bi bi-key me-1"></i>@Model.PendingResetCount chờ đổi MK mặc định
+                            </div>
+                        </div>
+                        <div class="rounded-circle bg-primary-subtle p-2 text-primary fs-4">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Tài khoản Admin</span>
+                            <h4 class="mb-0 fw-bold text-danger mt-1">@Model.AdminCount</h4>
+                            <div class="small text-muted mt-1">Cán bộ Đoàn - Hội</div>
+                        </div>
+                        <div class="rounded-circle bg-danger-subtle p-2 text-danger fs-4">
+                            <i class="bi bi-shield-fill-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Ban Chủ Nhiệm</span>
+                            <h4 class="mb-0 fw-bold text-warning-emphasis mt-1">@Model.ChuNhiemCount</h4>
+                            <div class="small text-muted mt-1">Chủ nhiệm CLB/Đội/Nhóm</div>
+                        </div>
+                        <div class="rounded-circle bg-warning-subtle p-2 text-warning-emphasis fs-4">
+                            <i class="bi bi-person-badge-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Sinh viên</span>
+                            <h4 class="mb-0 fw-bold text-success mt-1">@Model.SinhVienCount</h4>
+                            <div class="small text-muted mt-1">Tài khoản thành viên</div>
+                        </div>
+                        <div class="rounded-circle bg-success-subtle p-2 text-success fs-4">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THANH BỘ LỌC -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <form method="get" asp-action="Index">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-3">
+                        <label class="form-label small fw-bold text-secondary mb-1">
+                            <i class="bi bi-person-gear me-1"></i>Vai trò
+                        </label>
+                        <select name="roleFilter" class="form-select form-select-sm" asp-for="RoleFilter">
+                            <option value="">-- Tất cả vai trò --</option>
+                            <option value="ADMIN">ADMIN (Đoàn - Hội)</option>
+                            <option value="CHU_NHIEM">CHU_NHIEM (Ban Chủ Nhiệm)</option>
+                            <option value="SINH_VIEN">SINH_VIEN (Sinh viên)</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label small fw-bold text-secondary mb-1">
+                            <i class="bi bi-key me-1"></i>Trạng thái mật khẩu
+                        </label>
+                        <select name="passwordStatusFilter" class="form-select form-select-sm" asp-for="PasswordStatusFilter">
+                            <option value="">Tất cả</option>
+                            <option value="active">Đã đổi mật khẩu</option>
+                            <option value="pending">Chờ đổi MK mặc định</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small fw-bold text-secondary mb-1">
+                            <i class="bi bi-search me-1"></i>Tìm kiếm
+                        </label>
+                        <input type="text"
+                               name="searchTerm"
+                               value="@Model.SearchTerm"
+                               class="form-control form-control-sm"
+                               placeholder="Tên đăng nhập, họ tên, MSSV, Mã CB..." />
+                    </div>
+                    <div class="col-12 col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1 fw-semibold">
+                            <i class="bi bi-filter me-1"></i>Lọc
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Đặt lại bộ lọc">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- THANH XÁC THỰC BẢO MẬT ADMIN -->
+    <div class="card border-0 shadow-sm mb-4 @(Model.IsSensitiveUnlocked ? "border-start border-success border-4" : "border-start border-warning border-4")">
+        <div class="card-body p-3">
+            @if (!Model.IsSensitiveUnlocked)
+            {
+                <form method="post" asp-action="VerifyAdminPassword" class="row g-2 align-items-center">
+                    @Html.AntiForgeryToken()
+                    <div class="col-12 col-lg-5">
+                        <div class="d-flex align-items-center gap-2 text-warning-emphasis fw-semibold small">
+                            <i class="bi bi-shield-lock-fill fs-5"></i>
+                            <span>Thông tin mật khẩu và thao tác Reset đang được bảo vệ. Nhập mật khẩu Admin để mở khóa (10 phút):</span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-7 col-lg-4">
+                        <input type="password"
+                               name="adminPassword"
+                               class="form-control form-control-sm"
+                               placeholder="Nhập mật khẩu Admin đang đăng nhập..."
+                               required />
+                    </div>
+                    <div class="col-12 col-sm-5 col-lg-3">
+                        <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
+                            <i class="bi bi-unlock-fill me-1"></i>Xác thực để xem thông tin mật khẩu & Reset
+                        </button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2 text-success fw-semibold small">
+                        <i class="bi bi-shield-check fs-5"></i>
+                        <span>
+                            Chế độ xem thông tin mật khẩu & Reset đang mở khóa
+                            @if (Model.UnlockedUntil.HasValue)
+                            {
+                                <span class="text-muted fw-normal">(hết hạn lúc @Model.UnlockedUntil.Value.ToLocalTime().ToString("HH:mm:ss"))</span>
+                            }
+                        </span>
+                    </div>
+                    <form method="post" asp-action="LockSensitiveView">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-secondary btn-sm fw-semibold">
+                            <i class="bi bi-lock-fill me-1"></i>Khóa lại
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- BẢNG DANH SÁCH TÀI KHOẢN -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="m-0 fw-bold text-primary">
+                <i class="bi bi-list-ul me-2"></i>Danh Sách Tài Khoản (@Model.Accounts.Count)
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Accounts.Count == 0)
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+                    <p class="mb-0">Không tìm thấy tài khoản nào phù hợp với bộ lọc.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary text-uppercase small">
+                            <tr>
+                                <th class="ps-3" style="width: 50px;">STT</th>
+                                <th>Tên đăng nhập</th>
+                                <th>Họ tên hiển thị</th>
+                                <th>Vai trò</th>
+                                <th>Đơn vị / Mã liên kết</th>
+                                <th>Trạng thái mật khẩu</th>
+                                <th>Thông tin mật khẩu</th>
+                                <th class="text-end pe-3" style="width: 170px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Accounts.Count; i++)
+                            {
+                                var item = Model.Accounts[i];
+                                bool isCurrentUser = !string.IsNullOrWhiteSpace(currentUsername)
+                                    && string.Equals(item.TenDangNhap, currentUsername.Trim(), StringComparison.OrdinalIgnoreCase);
+
+                                string roleBadgeClass = item.VaiTro switch
+                                {
+                                    "ADMIN" => "bg-danger-subtle text-danger border-danger-subtle",
+                                    "CHU_NHIEM" => "bg-warning-subtle text-warning-emphasis border-warning-subtle",
+                                    _ => "bg-success-subtle text-success border-success-subtle"
+                                };
+
+                                <tr>
+                                    <td class="ps-3 text-muted small fw-semibold">@(i + 1)</td>
+                                    <td class="fw-bold text-primary font-monospace">@item.TenDangNhap</td>
+                                    <td class="fw-semibold text-dark">@item.HoTen</td>
+                                    <td>
+                                        <span class="badge @roleBadgeClass border px-2 py-1">@item.VaiTro</span>
+                                    </td>
+                                    <td class="small">
+                                        @if (!string.IsNullOrEmpty(item.MaCLB))
+                                        {
+                                            <div><span class="badge bg-light text-dark border">@item.MaCLB</span> @item.TenCLB</div>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.MaSV))
+                                        {
+                                            <div class="text-muted">MSSV: <strong>@item.MaSV</strong></div>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.MaCB))
+                                        {
+                                            <div class="text-muted">Mã CB: <strong>@item.MaCB</strong></div>
+                                        }
+                                        @if (string.IsNullOrEmpty(item.MaCLB) && string.IsNullOrEmpty(item.MaSV) && string.IsNullOrEmpty(item.MaCB))
+                                        {
+                                            <span class="text-muted fst-italic">Tài khoản hệ thống</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.BatBuocDoiMatKhau)
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                                                <i class="bi bi-exclamation-circle me-1"></i>Bắt buộc đổi MK
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                                <i class="bi bi-check-circle me-1"></i>Đã kích hoạt
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="small">
+                                        @if (!Model.IsSensitiveUnlocked)
+                                        {
+                                            <span class="text-muted font-monospace">••••••••</span>
+                                        }
+                                        else if (item.BatBuocDoiMatKhau)
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                                MK tạm hiện tại: <strong class="font-monospace">@item.DefaultTempPassword</strong>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <div>
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle">
+                                                    MK mặc định khi Reset: <strong class="font-monospace">@item.DefaultTempPassword</strong>
+                                                </span>
+                                            </div>
+                                            <div class="text-muted mt-1" style="font-size: 0.78rem;">
+                                                Đã đổi MK cá nhân (Hash: <code>@(item.HashPrefix)...</code>)
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        @if (isCurrentUser)
+                                        {
+                                            <span class="badge bg-light text-secondary border">Đang đăng nhập</span>
+                                        }
+                                        else if (!Model.IsSensitiveUnlocked)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary btn-sm fw-semibold"
+                                                    disabled
+                                                    title="Vui lòng xác thực mật khẩu Admin để mở khóa">
+                                                <i class="bi bi-lock-fill me-1"></i>Đã khóa
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-warning btn-sm fw-semibold btn-reset-account-pw"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#resetPasswordModal"
+                                                    data-username="@item.TenDangNhap"
+                                                    data-hoten="@item.HoTen"
+                                                    data-temppass="@item.DefaultTempPassword">
+                                                <i class="bi bi-arrow-clockwise me-1"></i>Đặt lại mật khẩu
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- MODAL XÁC NHẬN ĐẶT LẠI MẬT KHẨU -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" asp-action="ResetPassword">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="tenDangNhap" id="resetPwUsernameInput" />
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold" id="resetPasswordModalLabel">
+                        <i class="bi bi-key-fill me-2"></i>Xác nhận đặt lại mật khẩu
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">
+                        Bạn có chắc chắn muốn đặt lại mật khẩu về mặc định cho tài khoản
+                        <strong id="resetPwUsernameText"></strong> (<span id="resetPwHoTenText"></span>)?
+                    </p>
+                    <p class="small mb-2">
+                        Mật khẩu tạm mới sẽ là: <span id="resetPwTempPassText" class="fw-bold font-monospace text-danger"></span>
+                    </p>
+                    <p class="small text-muted mb-0">
+                        Tài khoản sẽ chuyển sang trạng thái <strong>Bắt buộc đổi MK</strong> khi đăng nhập lại.
+                    </p>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning btn-sm fw-semibold">
+                        <i class="bi bi-check-lg me-1"></i>Xác nhận đặt lại
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
