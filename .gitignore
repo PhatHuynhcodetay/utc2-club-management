@@ -60,3 +60,6 @@ node_modules/
 scratch/
 view_refs.txt
 DANH SÁCH LỚP KHÓA *.xls
+check_db_state.ps1
+find_converts.py
+test_conn.ps1

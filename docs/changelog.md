@@ -9,6 +9,11 @@ Tất cả các thay đổi đáng chú ý của dự án **Hệ thống Quản 
 ## [Chưa phát hành] - Kế hoạch các phiên bản tiếp theo
 
 ### Đã hoàn thành (Done)
+- Nâng cấp UX danh sách sự kiện trên Dashboard & `/Activity`:
+  + Tăng giới hạn widget Dashboard của `ADMIN` lên `TOP 20`, bổ sung `.dashboard-event-scroll` (`max-height: 360px; overflow-y: auto;` kèm sticky header) trong `_AdminDashboardPartial.cshtml`, `_ClubLeaderDashboardPartial.cshtml` và `wwwroot/css/site.css`.
+  + Cập nhật nút điều hướng sang `/Activity?statusFilter=UPCOMING_PENDING`, hỗ trợ lọc nhóm `UPCOMING_PENDING` (`Chờ duyệt`, `Sắp diễn ra`, `Đang diễn ra`) trong `ActivityController.Index` và `Views/Activity/Index.cshtml`, đồng thời sửa `ActivityListViewModel.SoDaDuyet` đếm đúng các sự kiện `Sắp diễn ra`, `Đang diễn ra`, `Đã duyệt`.
+- Giới hạn hiển thị tối đa 3 CLB tiêu biểu trên Trang chủ Khách tham quan (`Views/Home/_GuestLandingPartial.cshtml`) kèm nút `Xem tất cả CLB / Đội / Nhóm (@guest.FeaturedClubs.Count)` trỏ tới `/Club`.
+- Tạo và thực thi `Database/Migration_10_SeedUpcomingEvents.sql` (UTF-8 BOM, idempotent): bổ sung 5 sự kiện công khai `Sắp diễn ra` (`HD12`–`HD16`, từ `12/12/2026` đến `17/01/2027`) kèm phân công `TO_CHUC`, giữ nguyên `10` sự kiện `Đã hoàn thành` và `155.700.000 đ`.
 - Sửa lỗi Responsive màn hình nhỏ (`<= 991.98px`, `375px`) và hoạt động nút 3 gạch `#sidebarToggle` (`wwwroot/css/site.css`, `wwwroot/js/site.js`):
   + Đồng bộ class `sidebar-open` trên `#sidebar` (`z-index: 1045`) và `#sidebarOverlay` (`z-index: 1040`) cho mobile/tablet, `sidebar-collapsed` cho desktop (`>= 992px`), kèm dọn dẹp trạng thái khi `window.resize`.
   + Triệt tiêu tràn ngang trên màn hình `375px`: `overflow-x: hidden` toàn trang, rút gọn tiêu đề `.utc-brand-text` bằng `text-overflow: ellipsis`, ẩn `.utc-sub-title` dưới `576px`, và bổ sung `min-width: 0` cho `.utc-main-content`, `.row > *`, thẻ KPI và `<canvas>` Chart.js.

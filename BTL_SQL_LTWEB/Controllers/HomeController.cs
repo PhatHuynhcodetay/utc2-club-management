@@ -189,7 +189,7 @@ namespace BTL_SQL_LTWEB.Controllers
 
             // 1.6 Sự kiện sắp diễn ra & Chờ duyệt (ưu tiên Chờ duyệt lên trên để Admin xử lý nhanh)
             string upcomingEventQuery = @"
-                SELECT TOP 6 MaHD, TenHD, LoaiHD, DiaDiem, NgayBatDau, NgayKetThuc, TrangThai, CanQuyetToan, SoLuotCoMat
+                SELECT TOP 20 MaHD, TenHD, LoaiHD, DiaDiem, NgayBatDau, NgayKetThuc, TrangThai, CanQuyetToan, SoLuotCoMat
                 FROM v_TheoDoiHoatDongSuKien
                 WHERE TrangThai IN (N'Chờ duyệt', N'Sắp diễn ra', N'Đã duyệt', N'Đang diễn ra')
                 ORDER BY 

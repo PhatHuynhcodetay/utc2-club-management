@@ -72,7 +72,7 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
 
         public int TongSoHoatDong => Activities.Count;
         public int SoChoDuyet => Activities.Count(x => x.TrangThai == "Chờ duyệt");
-        public int SoDaDuyet => Activities.Count(x => x.TrangThai == "Đã duyệt");
+        public int SoDaDuyet => Activities.Count(x => x.TrangThai == "Sắp diễn ra" || x.TrangThai == "Đang diễn ra" || x.TrangThai == "Đã duyệt");
         public int SoHoanThanh => Activities.Count(x => x.TrangThai == "Đã hoàn thành");
     }
 }

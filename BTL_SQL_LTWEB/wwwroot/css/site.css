@@ -56,7 +56,11 @@ html, body {
   display: flex;
   align-items: center;
   padding: 0 1.25rem;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.utc-topbar > .ms-auto {
+  flex-shrink: 0;
 }
 
 .utc-brand {
@@ -629,6 +633,19 @@ html, body {
 
 .utc-analytics-chart-wrap canvas {
   max-width: 100% !important;
+}
+
+/* 6. Scrollable Dashboard Event Widget with Sticky Header */
+.dashboard-event-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.dashboard-event-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #f8f9fa;
 }
 
 /* --- TRẠNG THÁI THU GỌN / ẨN HIỆN SIDEBAR TRÊN DESKTOP (PC & LAPTOP) --- */

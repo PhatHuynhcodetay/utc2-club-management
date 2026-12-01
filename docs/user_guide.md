@@ -83,7 +83,7 @@ Mở tệp `appsettings.json` trong thư mục dự án `BTL_SQL_LTWEB/` và c�
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=QuanLyCLB_UTC2;Trusted_Connection=True;TrustServerCertificate=True;"
+    "DefaultConnection": "Server=YOUR_SERVER;Database=QuanLyCLB_UTC2;Trusted_Connection=True;TrustServerCertificate=True;"
   },
   "Logging": {
     "LogLevel": {

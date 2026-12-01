@@ -164,14 +164,14 @@
                     <i class="bi bi-calendar-check-fill text-primary"></i>
                     <span>Kế Hoạch & Sự Kiện Của CLB</span>
                 </span>
-                <a asp-controller="Activity" asp-action="Index" class="btn btn-sm btn-outline-primary">
-                    Toàn bộ sự kiện <i class="bi bi-arrow-right"></i>
+                <a asp-controller="Activity" asp-action="Index" asp-route-statusFilter="UPCOMING_PENDING" class="btn btn-sm btn-outline-primary">
+                    Xem tất cả cần xử lý <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
             <div class="card-body p-0">
                 @if (leader.Activities.Any())
                 {
-                    <div class="table-responsive">
+                    <div class="table-responsive dashboard-event-scroll">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>

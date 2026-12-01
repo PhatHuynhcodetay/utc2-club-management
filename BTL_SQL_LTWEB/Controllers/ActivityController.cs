@@ -23,13 +23,14 @@ namespace BTL_SQL_LTWEB.Controllers
         }
 
         // GET: Activity
-        public async Task<IActionResult> Index(DateTime? tuNgay, DateTime? denNgay, string? trangThai, string? keyword)
+        public async Task<IActionResult> Index(DateTime? tuNgay, DateTime? denNgay, string? trangThai, string? keyword, string? statusFilter)
         {
+            string? effectiveStatus = !string.IsNullOrWhiteSpace(statusFilter) ? statusFilter.Trim() : trangThai?.Trim();
             var viewModel = new ActivityListViewModel
             {
                 TuNgay = tuNgay,
                 DenNgay = denNgay,
-                TrangThai = trangThai?.Trim(),
+                TrangThai = effectiveStatus,
                 Keyword = keyword?.Trim()
             };
 
@@ -133,8 +134,18 @@ namespace BTL_SQL_LTWEB.Controllers
                     };
 
                     // Áp dụng bộ lọc phụ (TrangThai, Keyword)
-                    if (!string.IsNullOrEmpty(viewModel.TrangThai) && item.TrangThai != viewModel.TrangThai)
-                        continue;
+                    if (!string.IsNullOrEmpty(viewModel.TrangThai))
+                    {
+                        if (string.Equals(viewModel.TrangThai, "UPCOMING_PENDING", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (item.TrangThai != "Chờ duyệt" && item.TrangThai != "Sắp diễn ra" && item.TrangThai != "Đang diễn ra")
+                                continue;
+                        }
+                        else if (item.TrangThai != viewModel.TrangThai)
+                        {
+                            continue;
+                        }
+                    }
 
                     if (!string.IsNullOrEmpty(viewModel.Keyword))
                     {

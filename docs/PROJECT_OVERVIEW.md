@@ -95,14 +95,14 @@
 - `TongSoCLB`: `SELECT COUNT(*) FROM CLB_DOI_NHOM WHERE TrangThaiHoatDong = N'Đang hoạt động'`.
 - `TongSuKien`: `SELECT COUNT(*) FROM HOAT_DONG WHERE TrangThai = N'Đã hoàn thành'` (tính trực tiếp trên `HOAT_DONG`, không cộng qua `TO_CHUC` để tránh nhân đôi sự kiện đồng tổ chức; dữ liệu chuẩn hiện tại là `10`).
 - `TongKinhPhiGiaiNgan`: `SELECT ISNULL(SUM(NganSachThucTe), 0) FROM HOAT_DONG WHERE TrangThai = N'Đã hoàn thành'` (dữ liệu chuẩn hiện tại là `155.700.000 đ`).
-- **Quy mô dữ liệu nghiệp vụ hiện hành** (sau `Migration_09_EnrichMockData.sql`): `9` CLB/Đội/Nhóm có mô tả đầy đủ, toàn bộ `870` sinh viên trong `SINH_VIEN` đều đã có bản ghi tham gia `THAM_GIA`, `1.000` bản ghi `LICH_SU_CHUC_VU` (duy trì đúng `9` Chủ nhiệm đương nhiệm), `35` lượt điểm danh cho mỗi sự kiện trong `10` sự kiện đã hoàn thành (`HD01`–`HD10`), và `57` tài khoản trong `TAI_KHOAN`.
+- **Quy mô dữ liệu nghiệp vụ hiện hành** (sau `Migration_09_EnrichMockData.sql` và `Migration_10_SeedUpcomingEvents.sql`): `9` CLB/Đội/Nhóm có mô tả đầy đủ, toàn bộ `870` sinh viên trong `SINH_VIEN` đều đã có bản ghi tham gia `THAM_GIA`, `1.000` bản ghi `LICH_SU_CHUC_VU` (duy trì đúng `9` Chủ nhiệm đương nhiệm), `10` sự kiện `Đã hoàn thành` (`35` lượt điểm danh/sự kiện, tổng kinh phí `155.700.000 đ`), `5` sự kiện công khai `Sắp diễn ra` (`HD12`–`HD16`), và `57` tài khoản trong `TAI_KHOAN`.
 - **Biểu đồ tương tác Phân tích Kinh phí & Hoạt động** (`HomeController.GetBudgetAnalytics`, `GetBudgetDrilldown`, `ExportBudgetAnalyticsExcel`): chỉ dành cho `ADMIN` và `CHU_NHIEM` (`CHU_NHIEM` bị ép phạm vi về `MaCLB` trong Claims); hỗ trợ lọc khung thời gian (`UTC+7`, tự động gom theo ngày nếu `<= 31` ngày hoặc theo tháng nếu `> 31` ngày), so sánh kỳ liền trước, drill-down chi tiết sự kiện theo mốc thời gian và xuất Excel 2 sheet qua `ClosedXML`.
 
 ### 3.4. Quản lý Tài khoản (`AccountManagementController.cs`)
 - Chỉ `ADMIN` được truy cập (`[Authorize(Roles = "ADMIN")]`), hiển thị ở menu sidebar **Quản lý Tài khoản**.
 - Hiển thị 4 thẻ thống kê (Tổng tài khoản kèm số tài khoản `BatBuocDoiMatKhau = 1`, Admin, Ban Chủ Nhiệm, Sinh viên), bộ lọc theo `VaiTro`, trạng thái mật khẩu và từ khóa tìm kiếm.
 - Bảo vệ lớp xác thực thứ 2 (Step-up Authentication qua Session 10 phút): Admin cần nhập lại mật khẩu cá nhân (`VerifyAdminPassword`) để mở khóa cột thông tin mật khẩu và thao tác `ResetPassword`, có nút `LockSensitiveView` để khóa lại bất cứ lúc nào.
-- Hỗ trợ đặt lại mật khẩu (`ResetPassword`, POST): kiểm tra phiên đã mở khóa trên server; chặn Admin tự reset tài khoản đang đăng nhập; lấy mật khẩu tạm theo `MaSV`, nếu không có thì `MaCB`, nếu không có cả hai thì `"123456"`; băm qua `IPasswordService` và bật `BatBuocDoiMatKhau = 1`.
+- Hỗ trợ đặt lại mật khẩu (`ResetPassword`, POST): kiểm tra phiên đã mở khóa trên server; chặn Admin tự reset tài khoản đang đăng nhập; sinh mật khẩu tạm theo mã định danh (`MaSV` / `MaCB` hoặc mật khẩu mặc định cấu hình hệ thống); băm qua `IPasswordService` và bật `BatBuocDoiMatKhau = 1`.
 
 ---
 

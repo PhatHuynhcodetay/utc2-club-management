@@ -11,7 +11,7 @@
   - **Giải pháp**: Bổ sung `TrustServerCertificate=True;` vào chuỗi kết nối trong [appsettings.json](file:///c:/IT/IT%20n%C4%83m%203/HK1/He%20Quan%20Tri%20CSDL%20SQLServee/BTL_SQL_LTWEB/BTL_SQL_LTWEB/appsettings.json):
     ```json
     "ConnectionStrings": {
-      "DefaultConnection": "Server=localhost;Database=QuanLyCLB_UTC2;Trusted_Connection=True;TrustServerCertificate=True;"
+      "DefaultConnection": "Server=YOUR_SERVER;Database=QuanLyCLB_UTC2;Trusted_Connection=True;TrustServerCertificate=True;"
     }
     ```
     *Lưu ý: Nếu máy tính dùng phiên bản SQL Server Express có tên instance, thay `localhost` bằng `.\\SQLEXPRESS` hoặc `localhost\\SQLEXPRESS`.*
