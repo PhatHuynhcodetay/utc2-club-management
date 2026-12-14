@@ -113,7 +113,7 @@
                                 </label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
-                                    <input asp-for="NgayBatDau" type="date" class="form-control" />
+                                    <input asp-for="NgayBatDau" type="date" class="form-control" min="@(User.IsInRole("CHU_NHIEM") ? DateTime.Today.ToString("yyyy-MM-dd") : null)" />
                                 </div>
                                 <span asp-validation-for="NgayBatDau" class="text-danger small"></span>
                             </div>
@@ -152,6 +152,20 @@
                             </div>
                         </div>
 
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-7 d-flex align-items-center">
+                                <div class="form-check form-switch">
+                                    <input asp-for="CapChungNhan" class="form-check-input" type="checkbox" />
+                                    <label asp-for="CapChungNhan" class="form-check-label fw-semibold text-secondary"></label>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <label asp-for="SoBuoiToiThieu" class="form-label fw-semibold text-secondary"></label>
+                                <input asp-for="SoBuoiToiThieu" type="number" min="1" class="form-control" placeholder="Mặc định = tổng số ngày" />
+                                <span asp-validation-for="SoBuoiToiThieu" class="text-danger small"></span>
+                            </div>
+                        </div>
+
                         <!-- Lưu ý nghiệp vụ & Bẫy lỗi Trigger SQL -->
                         <div class="alert alert-info border-0 bg-primary-subtle p-3 my-4 small text-secondary">
                             <div class="d-flex align-items-start gap-2">
@@ -159,8 +173,8 @@
                                 <div>
                                     <strong class="text-primary">Quy định thẩm định & Trigger CSDL:</strong>
                                     <ul class="mb-0 ps-3 mt-1">
-                                        <li>Ràng buộc toàn vẹn ngày tổ chức: Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu (Constraint <code>CK_NgayToChuc</code>).</li>
-                                        <li>Trigger <code>TRG_KiemTraNganSachHoatDong</code> sẽ kiểm tra ngân sách không âm. Kế hoạch mới sẽ ở trạng thái <strong>"Chờ duyệt"</strong> để Cán bộ Đoàn/Hội thẩm định ở Task 4.2.</li>
+                                        <li>Ràng buộc toàn vẹn ngày tổ chức: Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.</li>
+                                        <li>Hệ thống sẽ kiểm tra ngân sách không âm. Kế hoạch mới sẽ ở trạng thái <strong>"Chờ duyệt"</strong> để Cán bộ Đoàn/Hội thẩm định.</li>
                                         <li>Hệ thống tự động liên kết đơn vị chủ trì vào bảng phân công <code>TO_CHUC</code>.</li>
                                     </ul>
                                 </div>

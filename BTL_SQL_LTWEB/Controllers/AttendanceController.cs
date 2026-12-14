@@ -11,7 +11,7 @@ namespace BTL_SQL_LTWEB.Controllers
     /// <summary>
     /// Controller phụ trách phân hệ Điểm danh Sự kiện (DIEM_DANH, sp_GhiNhanDiemDanh)
     /// </summary>
-    [Authorize(Roles = "ADMIN,CHU_NHIEM")]
+    [Authorize]
     public class AttendanceController : Controller
     {
         private readonly IDbHelper _dbHelper;
@@ -24,6 +24,7 @@ namespace BTL_SQL_LTWEB.Controllers
         }
 
         // GET: Attendance
+        [Authorize(Roles = "ADMIN,CHU_NHIEM")]
         public async Task<IActionResult> Index(string? maHoatDong, DateTime? ngayDiemDanh)
         {
             var viewModel = new AttendanceViewModel();
@@ -266,6 +267,7 @@ namespace BTL_SQL_LTWEB.Controllers
         // POST: Attendance/Record
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ADMIN,CHU_NHIEM")]
         public async Task<IActionResult> Record(AttendanceViewModel model)
         {
             if (string.IsNullOrWhiteSpace(model.MaHoatDong))
@@ -298,11 +300,26 @@ namespace BTL_SQL_LTWEB.Controllers
 
             try
             {
-                // B2.1: Kiểm tra hoạt động ở trạng thái cho phép điểm danh
-                string checkHdQuery = "SELECT TrangThai FROM HOAT_DONG WHERE MaHD = @MaHD";
-                string? currentTrangThai = await _dbHelper.ExecuteScalarAsync<string>(
+                // B2.1: Kiểm tra hoạt động ở trạng thái cho phép điểm danh và đã đến ngày diễn ra
+                string checkHdQuery = "SELECT TrangThai, NgayBatDau FROM HOAT_DONG WHERE MaHD = @MaHD";
+                var dtHd = await _dbHelper.ExecuteQueryAsync(
                     checkHdQuery, 
                     new[] { new SqlParameter("@MaHD", model.MaHoatDong.Trim()) });
+
+                if (dtHd.Rows.Count == 0)
+                {
+                    TempData["ErrorMessage"] = "Không tìm thấy hoạt động sự kiện để điểm danh.";
+                    return RedirectToAction(nameof(Index), new { maHoatDong = model.MaHoatDong });
+                }
+
+                string? currentTrangThai = dtHd.Rows[0]["TrangThai"]?.ToString();
+                DateTime ngayBatDau = Convert.ToDateTime(dtHd.Rows[0]["NgayBatDau"]).Date;
+
+                if (ngayBatDau > DateTime.Today)
+                {
+                    TempData["ErrorMessage"] = "Không thể thực hiện điểm danh cho sự kiện chưa diễn ra.";
+                    return RedirectToAction(nameof(Index), new { maHoatDong = model.MaHoatDong });
+                }
 
                 if (string.IsNullOrEmpty(currentTrangThai) || 
                     !new[] { "Đã duyệt", "Sắp diễn ra", "Đang diễn ra", "Đã hoàn thành" }.Contains(currentTrangThai))
@@ -391,6 +408,294 @@ namespace BTL_SQL_LTWEB.Controllers
                 maHoatDong = model.MaHoatDong, 
                 ngayDiemDanh = model.NgayDiemDanh.ToString("yyyy-MM-dd") 
             });
+        }
+
+        // GET: Attendance/MyAttendance
+        [HttpGet]
+        [Authorize(Roles = "SINH_VIEN,CHU_NHIEM")]
+        public async Task<IActionResult> MyAttendance(string? statusFilter, string? keyword)
+        {
+            string? maSv = User.FindFirst("MaSV")?.Value?.Trim();
+            if (string.IsNullOrWhiteSpace(maSv))
+            {
+                return Forbid();
+            }
+
+            var viewModel = new MyAttendanceViewModel
+            {
+                MaSV = maSv,
+                StatusFilter = statusFilter?.Trim(),
+                Keyword = keyword?.Trim()
+            };
+
+            try
+            {
+                // 1. Tính 4 chỉ số tổng quan cá nhân trên toàn bộ lịch sử điểm danh của sinh viên
+                const string summarySql = @"
+                    SELECT
+                        COUNT(*) AS TotalRecords,
+                        SUM(CASE WHEN TrangThaiDiemDanh = N'Có mặt' THEN 1 ELSE 0 END) AS PresentCount,
+                        SUM(CASE WHEN TrangThaiDiemDanh = N'Có phép' THEN 1 ELSE 0 END) AS ExcusedCount,
+                        SUM(CASE WHEN TrangThaiDiemDanh = N'Vắng mặt' THEN 1 ELSE 0 END) AS AbsentCount
+                    FROM DIEM_DANH
+                    WHERE MaSV = @MaSV";
+
+                var summaryDt = await _dbHelper.ExecuteQueryAsync(summarySql, new[] { new SqlParameter("@MaSV", maSv) });
+                if (summaryDt.Rows.Count > 0)
+                {
+                    var row = summaryDt.Rows[0];
+                    viewModel.TotalRecords = row["TotalRecords"] != DBNull.Value ? Convert.ToInt32(row["TotalRecords"]) : 0;
+                    viewModel.PresentCount = row["PresentCount"] != DBNull.Value ? Convert.ToInt32(row["PresentCount"]) : 0;
+                    viewModel.ExcusedCount = row["ExcusedCount"] != DBNull.Value ? Convert.ToInt32(row["ExcusedCount"]) : 0;
+                    viewModel.AbsentCount = row["AbsentCount"] != DBNull.Value ? Convert.ToInt32(row["AbsentCount"]) : 0;
+                    viewModel.AttendanceRate = viewModel.TotalRecords > 0
+                        ? Math.Round((double)viewModel.PresentCount * 100.0 / viewModel.TotalRecords, 1)
+                        : 0;
+                }
+
+                // 2. Truy vấn danh sách chi tiết kèm thông tin HOAT_DONG để gom nhóm theo MaHD
+                var listParams = new List<SqlParameter> { new SqlParameter("@MaSV", maSv) };
+                string listSql = @"
+                    SELECT dd.MaHD, hd.TenHD, hd.NgayBatDau, hd.NgayKetThuc, hd.TrangThai,
+                           ISNULL(hd.CapChungNhan, 1) AS CapChungNhan,
+                           hd.SoBuoiToiThieu,
+                           dd.NgayDiemDanh, dd.VaiTroSuKien, dd.TrangThaiDiemDanh,
+                           STUFF((
+                               SELECT N', ' + clb.TenCLB
+                               FROM TO_CHUC tc
+                               JOIN CLB_DOI_NHOM clb ON tc.MaCLB = clb.MaCLB
+                               WHERE tc.MaHD = hd.MaHD
+                               ORDER BY CASE WHEN tc.VaiTroToChuc = N'Chủ trì' THEN 0 ELSE 1 END, clb.TenCLB
+                               FOR XML PATH(''), TYPE
+                           ).value('.', 'NVARCHAR(MAX)'), 1, 2, N'') AS OrganizingUnit
+                    FROM DIEM_DANH dd
+                    JOIN HOAT_DONG hd ON dd.MaHD = hd.MaHD
+                    WHERE dd.MaSV = @MaSV";
+
+                if (!string.IsNullOrWhiteSpace(viewModel.Keyword))
+                {
+                    listSql += " AND (hd.MaHD LIKE @Keyword OR hd.TenHD LIKE @Keyword)";
+                    listParams.Add(new SqlParameter("@Keyword", $"%{viewModel.Keyword}%"));
+                }
+
+                listSql += " ORDER BY hd.NgayBatDau DESC, hd.MaHD DESC, dd.NgayDiemDanh ASC";
+
+                var dt = await _dbHelper.ExecuteQueryAsync(listSql, listParams.ToArray());
+                var groupMap = new Dictionary<string, MyAttendanceEventGroupViewModel>();
+                var dayRecordMap = new Dictionary<string, Dictionary<DateTime, (string? VaiTro, string TrangThai)>>();
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    string maHd = row["MaHD"].ToString()!;
+                    if (!groupMap.TryGetValue(maHd, out var evGroup))
+                    {
+                        DateTime ngayBd = Convert.ToDateTime(row["NgayBatDau"]).Date;
+                        DateTime ngayKt = Convert.ToDateTime(row["NgayKetThuc"]).Date;
+                        int tongBuoi = Math.Max(1, (ngayKt - ngayBd).Days + 1);
+                        int? minBuoi = row["SoBuoiToiThieu"] != DBNull.Value ? Convert.ToInt32(row["SoBuoiToiThieu"]) : null;
+
+                        evGroup = new MyAttendanceEventGroupViewModel
+                        {
+                            MaHD = maHd,
+                            TenHD = row["TenHD"].ToString()!,
+                            OrganizingUnit = row["OrganizingUnit"] != DBNull.Value ? row["OrganizingUnit"].ToString() : null,
+                            NgayBatDau = ngayBd,
+                            NgayKetThuc = ngayKt,
+                            TrangThaiHoatDong = row["TrangThai"]?.ToString() ?? string.Empty,
+                            CapChungNhan = Convert.ToBoolean(row["CapChungNhan"]),
+                            TongSoBuoi = tongBuoi,
+                            SoBuoiYeuCau = minBuoi ?? tongBuoi,
+                            AutoExpand = !string.IsNullOrWhiteSpace(viewModel.StatusFilter)
+                        };
+                        groupMap[maHd] = evGroup;
+                        dayRecordMap[maHd] = new Dictionary<DateTime, (string?, string)>();
+                    }
+
+                    DateTime ngayDd = Convert.ToDateTime(row["NgayDiemDanh"]).Date;
+                    string trangThaiDd = row["TrangThaiDiemDanh"]?.ToString() ?? string.Empty;
+                    string? vaiTro = row["VaiTroSuKien"] != DBNull.Value ? row["VaiTroSuKien"].ToString() : null;
+
+                    dayRecordMap[maHd][ngayDd] = (vaiTro, trangThaiDd);
+                    if (trangThaiDd == "Có mặt") evGroup.SoBuoiCoMat++;
+                    else if (trangThaiDd == "Có phép") evGroup.SoBuoiCoPhep++;
+                    else if (trangThaiDd == "Vắng mặt") evGroup.SoBuoiVangMat++;
+                }
+
+                foreach (var kvp in groupMap)
+                {
+                    var ev = kvp.Value;
+                    var records = dayRecordMap[kvp.Key];
+
+                    if (!string.IsNullOrWhiteSpace(viewModel.StatusFilter))
+                    {
+                        bool hasMatch = records.Values.Any(r => r.TrangThai == viewModel.StatusFilter);
+                        if (!hasMatch) continue;
+                    }
+
+                    for (DateTime d = ev.NgayBatDau; d <= ev.NgayKetThuc; d = d.AddDays(1))
+                    {
+                        string thu = d.DayOfWeek switch
+                        {
+                            DayOfWeek.Monday => "Thứ Hai",
+                            DayOfWeek.Tuesday => "Thứ Ba",
+                            DayOfWeek.Wednesday => "Thứ Tư",
+                            DayOfWeek.Thursday => "Thứ Năm",
+                            DayOfWeek.Friday => "Thứ Sáu",
+                            DayOfWeek.Saturday => "Thứ Bảy",
+                            DayOfWeek.Sunday => "Chủ Nhật",
+                            _ => ""
+                        };
+
+                        if (records.TryGetValue(d, out var rec))
+                        {
+                            ev.Days.Add(new MyAttendanceDayDetailViewModel
+                            {
+                                NgayDiemDanh = d,
+                                ThuTrongTuan = thu,
+                                VaiTroSuKien = rec.VaiTro,
+                                TrangThaiDiemDanh = rec.TrangThai
+                            });
+                        }
+                        else
+                        {
+                            ev.Days.Add(new MyAttendanceDayDetailViewModel
+                            {
+                                NgayDiemDanh = d,
+                                ThuTrongTuan = thu,
+                                TrangThaiDiemDanh = "Chưa điểm danh"
+                            });
+                        }
+                    }
+
+                    viewModel.Events.Add(ev);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi khi tải lịch sử điểm danh cá nhân của sinh viên {MaSV}", maSv);
+                TempData["ErrorMessage"] = "Không thể tải lịch sử điểm danh cá nhân. Vui lòng thử lại sau.";
+            }
+
+            return View(viewModel);
+        }
+
+        // GET: Attendance/Certificate/{id}
+        [HttpGet]
+        [Authorize(Roles = "SINH_VIEN,CHU_NHIEM")]
+        public async Task<IActionResult> Certificate(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return RedirectToAction(nameof(MyAttendance));
+            }
+
+            string? maSv = User.FindFirst("MaSV")?.Value?.Trim();
+            if (string.IsNullOrWhiteSpace(maSv))
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                const string sql = @"
+                    SELECT
+                        sv.MaSV, sv.HoTenSV, sv.MaLop,
+                        hd.MaHD, hd.TenHD, hd.NgayBatDau, hd.NgayKetThuc, hd.TrangThai,
+                        ISNULL(hd.CapChungNhan, 1) AS CapChungNhan,
+                        ISNULL(hd.SoBuoiToiThieu, DATEDIFF(DAY, hd.NgayBatDau, hd.NgayKetThuc) + 1) AS SoBuoiYeuCau,
+                        (DATEDIFF(DAY, hd.NgayBatDau, hd.NgayKetThuc) + 1) AS TongSoBuoi,
+                        (
+                            SELECT COUNT(DISTINCT dd.NgayDiemDanh)
+                            FROM DIEM_DANH dd
+                            WHERE dd.MaHD = hd.MaHD AND dd.MaSV = sv.MaSV AND dd.TrangThaiDiemDanh = N'Có mặt'
+                        ) AS SoBuoiCoMat,
+                        (
+                            SELECT TOP 1 dd.VaiTroSuKien
+                            FROM DIEM_DANH dd
+                            WHERE dd.MaHD = hd.MaHD AND dd.MaSV = sv.MaSV AND dd.TrangThaiDiemDanh = N'Có mặt'
+                            ORDER BY dd.NgayDiemDanh DESC
+                        ) AS VaiTroThamGia,
+                        STUFF((
+                            SELECT N', ' + clb.TenCLB
+                            FROM TO_CHUC tc
+                            JOIN CLB_DOI_NHOM clb ON tc.MaCLB = clb.MaCLB
+                            WHERE tc.MaHD = hd.MaHD
+                            ORDER BY CASE WHEN tc.VaiTroToChuc = N'Chủ trì' THEN 0 ELSE 1 END, clb.TenCLB
+                            FOR XML PATH(''), TYPE
+                        ).value('.', 'NVARCHAR(MAX)'), 1, 2, N'') AS OrganizingUnit
+                    FROM HOAT_DONG hd
+                    CROSS JOIN SINH_VIEN sv
+                    WHERE hd.MaHD = @MaHD AND sv.MaSV = @MaSV";
+
+                var dt = await _dbHelper.ExecuteQueryAsync(sql, new[]
+                {
+                    new SqlParameter("@MaHD", id.Trim()),
+                    new SqlParameter("@MaSV", maSv)
+                });
+
+                if (dt.Rows.Count == 0)
+                {
+                    TempData["ErrorMessage"] = "Không tìm thấy thông tin hoạt động hoặc sinh viên.";
+                    return RedirectToAction(nameof(MyAttendance));
+                }
+
+                var row = dt.Rows[0];
+                bool capChungNhan = Convert.ToBoolean(row["CapChungNhan"]);
+                string trangThai = row["TrangThai"]?.ToString() ?? string.Empty;
+                int soBuoiYeuCau = Convert.ToInt32(row["SoBuoiYeuCau"]);
+                int soBuoiCoMat = Convert.ToInt32(row["SoBuoiCoMat"]);
+                int tongSoBuoi = Math.Max(1, Convert.ToInt32(row["TongSoBuoi"]));
+
+                if (!capChungNhan)
+                {
+                    TempData["ErrorMessage"] = "Hoạt động này không áp dụng cấp giấy chứng nhận tham gia.";
+                    return RedirectToAction(nameof(MyAttendance));
+                }
+
+                if (trangThai != "Đã hoàn thành")
+                {
+                    TempData["ErrorMessage"] = "Chỉ có thể cấp giấy chứng nhận sau khi hoạt động đã hoàn thành.";
+                    return RedirectToAction(nameof(MyAttendance));
+                }
+
+                if (soBuoiCoMat < soBuoiYeuCau)
+                {
+                    TempData["ErrorMessage"] = $"Bạn chưa đủ điều kiện cấp giấy chứng nhận (cần có mặt tối thiểu {soBuoiYeuCau} buổi, hiện tại {soBuoiCoMat} buổi).";
+                    return RedirectToAction(nameof(MyAttendance));
+                }
+
+                DateTime ngayBd = Convert.ToDateTime(row["NgayBatDau"]);
+                DateTime ngayKt = Convert.ToDateTime(row["NgayKetThuc"]);
+                string maHd = row["MaHD"].ToString()!;
+
+                var model = new CertificateViewModel
+                {
+                    CertificateCode = $"GCN-{ngayKt.Year}-{maHd}-{maSv}",
+                    MaSV = maSv,
+                    HoTenSV = row["HoTenSV"].ToString()!,
+                    MaLop = row["MaLop"] != DBNull.Value ? row["MaLop"].ToString() : null,
+                    Khoa = null,
+                    MaHD = maHd,
+                    TenHD = row["TenHD"].ToString()!,
+                    OrganizingUnit = row["OrganizingUnit"] != DBNull.Value ? row["OrganizingUnit"].ToString() : null,
+                    NgayBatDau = ngayBd,
+                    NgayKetThuc = ngayKt,
+                    VaiTroThamGia = row["VaiTroThamGia"] != DBNull.Value && !string.IsNullOrWhiteSpace(row["VaiTroThamGia"].ToString())
+                        ? row["VaiTroThamGia"].ToString()!
+                        : "Thành viên tham gia",
+                    SoBuoiCoMat = soBuoiCoMat,
+                    TongSoBuoi = tongSoBuoi,
+                    NgayCap = DateTime.Today
+                };
+
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi khi tạo giấy chứng nhận hoạt động {MaHD} cho sinh viên {MaSV}", id, maSv);
+                TempData["ErrorMessage"] = "Không thể tải giấy chứng nhận. Vui lòng thử lại sau.";
+                return RedirectToAction(nameof(MyAttendance));
+            }
         }
 
         private string? GetScopedClubId()

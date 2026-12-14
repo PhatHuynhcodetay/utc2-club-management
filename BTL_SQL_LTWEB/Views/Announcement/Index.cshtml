@@ -1,0 +1,148 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.AnnouncementListViewModel
+@{
+    ViewData["Title"] = "Bảng tin CLB – Đội – Nhóm UTC2";
+    int startItem = Model.TotalItems == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalItems);
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h3 fw-bold text-primary mb-1">Bảng Tin &amp; Thông Báo CLB – Đội – Nhóm</h2>
+            <p class="text-muted small mb-0">Cập nhật tin tức tuyển thành viên, tọa đàm, sự kiện phong trào và thông báo sinh hoạt từ Đoàn – Hội &amp; các CLB UTC2.</p>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label for="maCLB" class="form-label small fw-semibold">CLB / Đội / Nhóm</label>
+                    <select id="maCLB" name="maCLB" class="form-select">
+                        <option value="">-- Tất cả đơn vị --</option>
+                        @foreach (var clb in Model.ClubList)
+                        {
+                            <option value="@clb.Value" selected="@(Model.MaCLB == clb.Value)">@clb.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="loai" class="form-label small fw-semibold">Chuyên mục</label>
+                    <select id="loai" name="loai" class="form-select">
+                        <option value="">-- Tất cả chuyên mục --</option>
+                        @foreach (var l in Model.LoaiList)
+                        {
+                            <option value="@l" selected="@(Model.Loai == l)">@l</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="keyword" class="form-label small fw-semibold">Từ khóa</label>
+                    <input type="text" id="keyword" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Tìm theo tiêu đề, địa điểm, CLB..." />
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách 5 tin/trang -->
+    @if (Model.Items.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5 text-center text-muted">
+                <i class="bi bi-megaphone fs-1 d-block mb-2 opacity-50"></i>
+                <div class="fw-semibold mb-1">Chưa có thông báo phù hợp</div>
+                <div class="small">Không tìm thấy thông báo nào khớp với điều kiện lọc hiện tại.</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3 mb-4">
+            @foreach (var item in Model.Items)
+            {
+                <div class="card border-0 shadow-sm announcement-card">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-center">
+                            @if (!string.IsNullOrWhiteSpace(item.AnhPosterUrl))
+                            {
+                                <div class="col-md-3">
+                                    <img src="@item.AnhPosterUrl" alt="@item.TieuDe" loading="lazy" class="img-fluid rounded announcement-poster-thumb" />
+                                </div>
+                            }
+                            <div class="@(string.IsNullOrWhiteSpace(item.AnhPosterUrl) ? "col-12" : "col-md-9")">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@item.LoaiThongBao</span>
+                                    <span class="badge bg-light text-dark border">@item.TenCLB</span>
+                                    <span class="small text-muted ms-auto">@item.NgayDang.ToString("dd/MM/yyyy")</span>
+                                </div>
+
+                                <h5 class="fw-bold mb-2">
+                                    <a asp-action="Details" asp-route-id="@item.MaTB" class="text-decoration-none text-dark">
+                                        @item.TieuDe
+                                    </a>
+                                </h5>
+
+                                @if (!string.IsNullOrWhiteSpace(item.TomTat))
+                                {
+                                    <p class="text-muted small mb-2">@item.TomTat</p>
+                                }
+
+                                <div class="bg-light rounded p-2 px-3 small mb-3 d-flex flex-wrap gap-3">
+                                    @if (!string.IsNullOrWhiteSpace(item.ThoiGianDienRa))
+                                    {
+                                        <span><i class="bi bi-clock text-primary me-1"></i><strong>Thời gian:</strong> @item.ThoiGianDienRa</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.DiaDiem))
+                                    {
+                                        <span><i class="bi bi-geo-alt text-danger me-1"></i><strong>Địa điểm:</strong> @item.DiaDiem</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.LoiIchThamDu))
+                                    {
+                                        <span><i class="bi bi-gift text-success me-1"></i><strong>Lợi ích:</strong> @item.LoiIchThamDu</span>
+                                    }
+                                </div>
+
+                                <a asp-action="Details" asp-route-id="@item.MaTB" class="btn btn-sm btn-outline-primary">
+                                    Xem chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Phân trang -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="small text-muted">
+                Hiển thị <strong>@startItem–@endItem</strong> trên tổng số <strong>@Model.TotalItems</strong> thông báo
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang bảng tin">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-maCLB="@Model.MaCLB" asp-route-loai="@Model.Loai" asp-route-keyword="@Model.Keyword" asp-route-page="@(Model.Page - 1)">Trang trước</a>
+                        </li>
+                        @for (int p = 1; p <= Model.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-maCLB="@Model.MaCLB" asp-route-loai="@Model.Loai" asp-route-keyword="@Model.Keyword" asp-route-page="@p">@p</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-maCLB="@Model.MaCLB" asp-route-loai="@Model.Loai" asp-route-keyword="@Model.Keyword" asp-route-page="@(Model.Page + 1)">Trang sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>

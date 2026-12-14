@@ -146,3 +146,61 @@ Mỗi khi có cập nhật hoặc tính năng mới, thêm mục theo định d�
 ### Thay đổi (Changed)
 - ...
 ```
+
+## 2026-12-08 — Tinh gọn giao diện & Phân quyền Điểm danh
+- **Activity Details (`/Activity/Details/{id}`)**: Ẩn card `Danh Sách Điểm Danh Tham Gia` và không truy vấn `DIEM_DANH` đối với Khách & Sinh viên; giữ nguyên cho `ADMIN` và `CHU_NHIEM`.
+- **Trang cá nhân Sinh viên (`/Attendance/MyAttendance`)**: Tạo mới action `MyAttendance` trong `AttendanceController.cs` (lấy `MaSV` từ Claim, hỗ trợ lọc `statusFilter` & `keyword`, 4 thẻ KPI chuyên cần), View `Views/Attendance/MyAttendance.cshtml`, và liên kết `Lịch sử điểm danh` trong nhóm `CÁ NHÂN` trên `_Layout.cshtml`.
+- **Làm sạch tên đối tượng CSDL**: Gỡ bỏ toàn bộ tên hàm/SP/trigger (`fn_`, `sp_`, `TRG_`) khỏi `Views/Student/Details.cshtml` và các View khác.
+
+## 2026-12-08 — Gom nhóm Lịch sử Điểm danh & Giấy chứng nhận tham gia
+- **Database (`Database/Migration_11_ActivityCertificate.sql`)**: Bổ sung `CapChungNhan` (`BIT DEFAULT 1`) và `SoBuoiToiThieu` (`INT NULL`, `CHECK >= 1`) vào bảng `HOAT_DONG`; cập nhật `HD03` với `SoBuoiToiThieu = 2`.
+- **Quản lý Hoạt động (`ActivityController.cs`, `ActivityFormViewModel.cs`, `Create.cshtml`, `Edit.cshtml`)**: Bổ sung cấu hình `CapChungNhan` và `SoBuoiToiThieu` kèm validate `1 <= SoBuoiToiThieu <= tongSoBuoi`.
+- **Lịch sử Điểm danh gom nhóm (`/Attendance/MyAttendance`)**: Gom 1 sự kiện / 1 dòng, hiển thị tiến độ chuyên cần, điều kiện cấp chứng nhận và bảng con xổ chi tiết từng ngày.
+- **Giấy chứng nhận điện tử (`/Attendance/Certificate/{id}`)**: Kiểm soát điều kiện & chống IDOR từ Claim `MaSV`, thiết kế mẫu in A4 Landscape chuẩn màu UTC2 (`#211747`, `#F7B928`).
+
+## 2026-12-08 — Sửa tương tác đóng/mở chi tiết buổi trên `/Attendance/MyAttendance`
+- **Gỡ collapse khỏi `<tr>` (`Views/Attendance/MyAttendance.cshtml`)**: Chỉ gắn `data-bs-toggle="collapse"` vào nút mũi tên + `Mã HĐ` và nút `Chi tiết buổi`, giúp link Tên hoạt động và nút `In Chứng nhận` hoạt động độc lập.
+- **Xoay mũi tên & đồng bộ `aria-expanded` (`wwwroot/css/site.css`, `wwwroot/js/site.js`)**: Thêm `.attendance-chevron` và lắng nghe `shown.bs.collapse` / `hidden.bs.collapse` trên `.attendance-detail-collapse`.
+
+## 2026-12-08 — Sửa lỗi trễ xoay mũi tên & ngoại lệ `/Attendance/Certificate/{id}`
+- **Đồng bộ xoay mũi tên tức thì (`wwwroot/js/site.js`)**: Đổi `shown.bs.collapse` / `hidden.bs.collapse` sang `show.bs.collapse` / `hide.bs.collapse` để class `.is-expanded` và `aria-expanded` cập nhật ngay khi bấm nút.
+- **Sửa lỗi SQL trong `Certificate` (`Controllers/AttendanceController.cs`)**: Gỡ bỏ cột không tồn tại `sv.Khoa` khỏi câu truy vấn bảng `SINH_VIEN`.
+
+## 2026-12-08 — Tối ưu hiệu ứng đóng/mở vùng chi tiết điểm danh
+- **Cấu trúc HTML (`Views/Attendance/MyAttendance.cshtml`)**: Chuyển `.collapse.attendance-detail-collapse` vào thẻ `<div>` bên trong `<td colspan="6" class="p-0 border-0">` để tránh giữ khoảng trống padding của `<td>` khi thu gọn.
+- **Đồng bộ CSS/JS (`wwwroot/css/site.css`, `wwwroot/js/site.js`)**: Đồng bộ `0.25s ease` cho `.attendance-chevron` và `.attendance-detail-collapse.collapsing`, cập nhật `collapseEl.closest('tr').previousElementSibling`.
+
+## 2026-12-08 — Chuẩn hóa tên gọi trên thanh điều hướng & tiêu đề trang
+- **Sidebar (`Views/Shared/_Layout.cshtml`)**: Đổi `Hồ sơ Sinh viên` thành `Danh mục Sinh viên` và `Thành viên chi tiết` thành `Thành viên & Chức vụ CLB`.
+- **Tiêu đề & phụ đề (`Views/Student/Index.cshtml`, `Views/ClubMember/Index.cshtml`)**: Cập nhật thành `Danh Mục Hồ Sơ Sinh Viên` và `Quản Lý Thành Viên & Chức Vụ CLB` kèm phụ đề phân biệt rõ 2 phân hệ.
+
+## 2026-12-08 — Dọn dẹp bộ lọc trạng thái & tên ràng buộc SQL trên giao diện
+- **Bộ lọc `/Activity` (`Views/Activity/Index.cshtml`)**: Gỡ bỏ `<option value="Đã duyệt">Đã duyệt</option>` bị trùng lặp trong dropdown trạng thái.
+- **Làm sạch tên ràng buộc SQL (`Views/Activity/Create.cshtml`, `Views/Activity/Edit.cshtml`, `Views/RewardDiscipline/Create.cshtml`)**: Gỡ bỏ `CK_NgayToChuc` và `CK_DoiTuongKhenThuong` khỏi văn bản hiển thị.
+
+## 2026-12-08 — Phân nhóm dropdown lọc Trạng thái tại `/Activity`
+- **Sắp xếp & phân nhóm (`Views/Activity/Index.cshtml`)**: Phân nhóm các `<option>` bằng `<optgroup>` theo tiến độ, vòng đời sự kiện và trạng thái dừng/không duyệt.
+
+## 2026-12-08 — Phân quyền & bố cục 3 vai trò trên `/RewardDiscipline`
+- **Khách & Sinh viên**: Tiêu đề `Bảng Vàng Vinh Danh & Thành Tích UTC2`, 2 tab `Cá nhân Tiêu biểu` (`tab=ca-nhan`) & `Tập thể CLB / Đội / Nhóm` (`tab=tap-the`), phân trang `pageSize = 10`, loại bỏ hoàn toàn dữ liệu `Kỷ luật`.
+- **Ban Chủ nhiệm (`CHU_NHIEM`)**: Tiêu đề `Thi Đua & Khen Thưởng – Kỷ Luật CLB`, 4 thẻ KPI theo `MaCLB` trong Claim, 2 tab `Hồ sơ Nội bộ CLB` (`tab=noi-bo`) & `Bảng vàng Khen thưởng Toàn trường` (`tab=toan-truong`, che chắn Kỷ luật của CLB khác), chỉ xem (ẩn Tạo/Sửa/Xóa).
+- **Admin (`ADMIN`)**: Giữ nguyên toàn quyền quản trị toàn trường, 4 KPI, bộ lọc Phân loại/Đối tượng/Từ khóa và các nút thao tác.
+
+## 2026-12-14 — Xây dựng phân hệ Bảng tin & Thông báo Chi tiết CLB (`THONG_BAO_CLB`)
+- **Database (`BTL_SQL_LTWEB/Database/Migration_12_ClubAnnouncement.sql`)**: Tạo bảng `THONG_BAO_CLB` (UTF-8-SIG, idempotent) và nạp sẵn 7 bản ghi dữ liệu mẫu.
+- **Backend (`AnnouncementController.cs`, `AnnouncementViewModel.cs`)**: Phân trang công khai **5 tin/trang** (`OFFSET/FETCH NEXT`), trang chi tiết `/Announcement/Details/{id}`, quản lý (`Manage`, `Create`, `Edit`, `Delete`) khóa phạm vi `MaCLB` cho `CHU_NHIEM`, upload poster `.jpg/.jpeg/.png/.webp` ≤ 5MB, đồng bộ `CLB_DOI_NHOM.TrangThai = N'Tạm ngưng'`.
+- **Dashboard Khách & Sinh viên (`HomeController.cs`, `_GuestLandingPartial.cshtml`, `_StudentPortalPartial.cshtml`)**: Hiển thị tối đa 4 thông báo gần đây nhất (ưu tiên CLB đang tham gia với `SINH_VIEN`), bấm vào từng thẻ dẫn thẳng tới `/Announcement/Details/{MaTB}`.
+- **Điều hướng (`_Layout.cshtml`)**: Thêm `Bảng tin CLB` (Khách/SV) và `Quản lý Thông báo` (Admin/BCN).
+
+## 2026-12-14 — Skill `/validation-auditor` & Vá toàn diện Validate phân hệ Thông báo
+- **Skill `/validation-auditor`**: Tạo `.agents/skills/validation-auditor/SKILL.md` (và bản global tại `~/.gemini/antigravity/skills/validation-auditor/SKILL.md`) quy định quy trình kiểm toán 4 lớp (SQL Schema, ViewModel/DataAnnotations, Controller, Razor View).
+- **Báo cáo kiểm toán (`docs/VALIDATION_AUDIT.md`)**: Tổng hợp các lỗ hổng validate trên toàn dự án.
+- **Vá Validate `Announcement` (`AnnouncementViewModel.cs`, `AnnouncementController.cs`, `Create.cshtml`, `Edit.cshtml`)**: Bổ sung `IValidatableObject` chặn dữ liệu rác/toàn số cho `TieuDe`, `TomTat`, `ThoiGianDienRa`, `DiaDiem`, `LoiIchThamDu`, `ThongTinLienHe`, `NoiDungChiTiet`; kiểm tra tồn tại `MaCLB` & `MaHDLienKet` trong CSDL; gắn `maxlength`, `asp-validation-for` và `_ValidationScriptsPartial`.
+
+## 2026-12-14 — Bộ kiểm tra văn bản dùng chung `TextValidationHelper`
+- **Tạo `TextValidationHelper.cs`**: Kiểm tra `IsMeaningfulPhrase` (chữ cái, chặn lặp ký tự >= 4, kiểm tra nguyên âm tiếng Việt & chặn cụm phụ âm >= 5), `IsValidLocation` và `IsValidContact` (SĐT VN / Email / URL).
+- **Áp dụng đồng bộ**: Cập nhật `AnnouncementFormViewModel`, `ActivityFormViewModel`, `RewardDisciplineFormViewModel`, `.agents/skills/validation-auditor/SKILL.md` và `docs/VALIDATION_AUDIT.md`.
+
+## 2026-12-14 — Chặn ngày quá khứ & kiểm tra khớp thứ trong tuần
+- **Hoạt động (`ActivityController.cs`, `Views/Activity/Create.cshtml`)**: Chặn `NgayBatDau < DateTime.Today` khi tạo/sửa sự kiện chưa hoàn thành (trừ `ADMIN` tạo mới trạng thái `Đã hoàn thành`); gắn `min` trên input ngày cho `CHU_NHIEM`.
+- **Thông báo (`TextValidationHelper.cs`, `AnnouncementViewModel.cs`)**: Bổ sung `ValidateEmbeddedDateAndWeekday` kiểm tra ngày tồn tại trên lịch, chặn ngày quá khứ cho sự kiện sắp tới và đối chiếu thứ trong tuần với `DayOfWeek` thực tế.

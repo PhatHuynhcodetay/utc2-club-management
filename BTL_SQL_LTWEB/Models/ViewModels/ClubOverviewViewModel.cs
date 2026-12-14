@@ -37,7 +37,10 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
         // Thống kê nhanh trên đầu trang
         public int TongSoCLB => Clubs.Count;
         public int TongSoThanhVien => Clubs.Sum(c => c.SoThanhVienHienTai);
-        public int TongSoHoatDong => Clubs.Sum(c => c.SoHoatDongToChuc);
-        public decimal TongKinhPhi => Clubs.Sum(c => c.TongKinhPhiThucTe);
+        public int TongSuKienThucTe { get; set; }
+        public int SoSuKienDongToChuc { get; set; }
+        public decimal TongKinhPhiThucTeToanTruong { get; set; }
+        public int TongSoHoatDong => TongSuKienThucTe;
+        public decimal TongKinhPhi => TongKinhPhiThucTeToanTruong;
     }
 }

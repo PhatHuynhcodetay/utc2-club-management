@@ -239,6 +239,18 @@
                                 <span asp-validation-for="NguonKinhPhi" class="text-danger small"></span>
                             </div>
 
+                            <div class="col-md-7 d-flex align-items-center">
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="CapChungNhan" class="form-check-input" type="checkbox" />
+                                    <label asp-for="CapChungNhan" class="form-check-label fw-semibold text-secondary"></label>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <label asp-for="SoBuoiToiThieu" class="form-label fw-semibold text-secondary"></label>
+                                <input asp-for="SoBuoiToiThieu" type="number" min="1" class="form-control" placeholder="Mặc định = tổng số ngày" />
+                                <span asp-validation-for="SoBuoiToiThieu" class="text-danger small"></span>
+                            </div>
+
                             @if (!string.IsNullOrEmpty(Model.TenCBDuyet) || Model.NgayDuyet.HasValue)
                             {
                                 <div class="col-12">
@@ -265,9 +277,9 @@
                                 <div>
                                     <strong class="text-warning-emphasis">Quy định quyết toán & Ràng buộc toàn vẹn:</strong>
                                     <ul class="mb-0 ps-3 mt-1">
-                                        <li>Trigger <code>TRG_KiemTraNganSachHoatDong</code>: Nếu chuyển sang trạng thái <strong>"Đã hoàn thành"</strong>, bắt buộc phải cập nhật kinh phí thực tế.</li>
+                                        <li>Nếu chuyển sang trạng thái <strong>"Đã hoàn thành"</strong>, bắt buộc phải cập nhật kinh phí thực tế.</li>
                                         <li>Quy định tài chính: Kinh phí quyết toán thực tế không được vượt quá <strong>150%</strong> kinh phí dự kiến ban đầu.</li>
-                                        <li>Ngày kết thúc không được sớm hơn ngày bắt đầu (Constraint <code>CK_NgayToChuc</code>).</li>
+                                        <li>Ngày kết thúc không được sớm hơn ngày bắt đầu.</li>
                                     </ul>
                                 </div>
                             </div>

@@ -1,7 +1,7 @@
 @model BTL_SQL_LTWEB.Models.ViewModels.ClubMemberFilterViewModel
 
 @{
-    ViewData["Title"] = "Danh Sách Thành Viên Chi Tiết";
+    ViewData["Title"] = "Quản Lý Thành Viên & Chức Vụ CLB";
 }
 
 <div class="container-fluid px-0">
@@ -9,9 +9,9 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <h1 class="h3 mb-0 text-gray-800 fw-bold">
-                    <i class="bi bi-person-lines-fill text-primary me-2"></i>Danh Sách Thành Viên Chi Tiết
-                </h1>
+                <h2 class="h3 mb-0 text-gray-800 fw-bold">
+                    <i class="bi bi-person-lines-fill text-primary me-2"></i>Quản Lý Thành Viên &amp; Chức Vụ CLB
+                </h2>
                 <span class="badge bg-primary rounded-pill fs-6 px-3 py-2">
                     @Model.ActiveCount thành viên đang hoạt động
                 </span>
@@ -20,7 +20,7 @@
                 </span>
             </div>
             <p class="text-muted small mb-0 mt-1">
-                Theo dõi hồ sơ tham gia, chức vụ đương nhiệm và xếp loại hoạt động của sinh viên trong các CLB/Đội/Nhóm UTC2
+                Theo dõi quá trình tham gia, chức vụ nhiệm kỳ và xếp loại rèn luyện tại từng CLB / Đội / Nhóm
             </p>
         </div>
 

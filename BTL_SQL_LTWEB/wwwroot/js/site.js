@@ -330,19 +330,35 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const disciplineClubEmptyNotice = document.getElementById('disciplineClubEmptyNotice');
+    const disciplineClubAllWarning = document.getElementById('disciplineClubAllWarning');
+
+    function updateDisciplineAllWarning() {
+        if (!disciplineClubAllWarning || !selectDisciplineClub) return;
+        disciplineClubAllWarning.classList.toggle('d-none', selectDisciplineClub.value !== 'ALL');
+    }
 
     async function loadDisciplineClubsForStudent(maSv) {
         if (!selectDisciplineClub) return;
         const previousVal = selectDisciplineClub.value;
-        selectDisciplineClub.innerHTML = '<option value="">-- Không áp dụng vào CLB cụ thể --</option>';
         if (disciplineClubEmptyNotice) disciplineClubEmptyNotice.classList.add('d-none');
+        if (disciplineClubAllWarning) disciplineClubAllWarning.classList.add('d-none');
 
-        if (!maSv) return;
+        if (!maSv) {
+            selectDisciplineClub.innerHTML = '<option value="">-- Vui lòng chọn sinh viên trước để tải danh sách CLB --</option>';
+            selectDisciplineClub.disabled = true;
+            return;
+        }
+
+        selectDisciplineClub.disabled = true;
+        selectDisciplineClub.innerHTML = '<option value="">Đang tải danh sách CLB...</option>';
 
         try {
             const resp = await fetch(`/RewardDiscipline/GetStudentClubs?maSV=${encodeURIComponent(maSv)}`);
-            if (!resp.ok) return;
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
             const clubs = await resp.json();
+
+            selectDisciplineClub.innerHTML = '<option value="">-- Không áp dụng vào CLB cụ thể --</option>';
+            selectDisciplineClub.disabled = false;
 
             if (!Array.isArray(clubs) || clubs.length === 0) {
                 if (disciplineClubEmptyNotice) disciplineClubEmptyNotice.classList.remove('d-none');
@@ -366,8 +382,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (previousVal && Array.from(selectDisciplineClub.options).some(o => o.value === previousVal)) {
                 selectDisciplineClub.value = previousVal;
             }
+            updateDisciplineAllWarning();
         } catch {
-            // Bỏ qua lỗi mạng tạm thời
+            selectDisciplineClub.innerHTML = '<option value="">-- Không áp dụng vào CLB cụ thể --</option>';
+            selectDisciplineClub.disabled = false;
         }
     }
 
@@ -375,6 +393,7 @@ document.addEventListener('DOMContentLoaded', function () {
         selectRewardStudent.addEventListener('change', function () {
             loadDisciplineClubsForStudent(this.value);
         });
+        selectDisciplineClub.addEventListener('change', updateDisciplineAllWarning);
         if (!radioTargetCaNhan || radioTargetCaNhan.checked) {
             loadDisciplineClubsForStudent(selectRewardStudent.value);
         }
@@ -426,16 +445,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            top: 6,
+                            bottom: 6
+                        }
+                    },
                     plugins: {
                         legend: {
                             position: 'bottom',
                             labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
                                 font: {
                                     family: "'Be Vietnam Pro', sans-serif",
-                                    size: 12
+                                    size: 12,
+                                    weight: '500'
                                 },
-                                boxWidth: 14,
-                                padding: 14
+                                boxWidth: 10,
+                                padding: 16
                             }
                         },
                         tooltip: {
@@ -449,7 +477,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             }
                         }
                     },
-                    cutout: '65%'
+                    cutout: '62%'
                 }
             });
         } catch (e) {
@@ -483,9 +511,18 @@ document.addEventListener('DOMContentLoaded', function () {
                         display: false
                     },
                     ticks: {
+                        autoSkip: false,
+                        maxRotation: 18,
+                        minRotation: 0,
+                        padding: 6,
                         font: {
                             family: "'Be Vietnam Pro', sans-serif",
                             size: 11
+                        },
+                        callback: function (value) {
+                            const raw = this.getLabelForValue(value) || '';
+                            const compact = raw.replace(/^Câu lạc bộ\s+/i, 'CLB ');
+                            return compact.length > 18 ? compact.slice(0, 17) + '…' : compact;
                         }
                     }
                 },
@@ -809,7 +846,12 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 9d. Xử lý Modal Đặt lại mật khẩu Tài khoản (#resetPasswordModal)
+    // 9d. Xử lý Modal Đặt lại mật khẩu Tài khoản (#resetPasswordModal) & focus lỗi xác thực Admin
+    const adminPasswordInput = document.getElementById('adminPasswordInput');
+    if (adminPasswordInput && adminPasswordInput.getAttribute('data-has-auth-error') === 'true') {
+        adminPasswordInput.focus();
+    }
+
     const resetPasswordModal = document.getElementById('resetPasswordModal');
     if (resetPasswordModal) {
         resetPasswordModal.addEventListener('show.bs.modal', function (event) {
@@ -1256,3 +1298,41 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+
+document.addEventListener('DOMContentLoaded', function () {
+    const btnPrintCert = document.getElementById('btnPrintCertificate');
+    if (btnPrintCert) {
+        btnPrintCert.addEventListener('click', function () {
+            window.print();
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const collapseRows = document.querySelectorAll('.attendance-detail-collapse');
+    collapseRows.forEach(function (collapseEl) {
+        collapseEl.addEventListener('show.bs.collapse', function () {
+            const detailRow = collapseEl.closest('tr');
+            const summaryRow = detailRow ? detailRow.previousElementSibling : null;
+            if (summaryRow && summaryRow.tagName === 'TR') {
+                summaryRow.classList.add('is-expanded');
+            }
+            const triggers = document.querySelectorAll(`[data-bs-target="#${collapseEl.id}"]`);
+            triggers.forEach(function (btn) {
+                btn.setAttribute('aria-expanded', 'true');
+            });
+        });
+
+        collapseEl.addEventListener('hide.bs.collapse', function () {
+            const detailRow = collapseEl.closest('tr');
+            const summaryRow = detailRow ? detailRow.previousElementSibling : null;
+            if (summaryRow && summaryRow.tagName === 'TR') {
+                summaryRow.classList.remove('is-expanded');
+            }
+            const triggers = document.querySelectorAll(`[data-bs-target="#${collapseEl.id}"]`);
+            triggers.forEach(function (btn) {
+                btn.setAttribute('aria-expanded', 'false');
+            });
+        });
+    });
+});

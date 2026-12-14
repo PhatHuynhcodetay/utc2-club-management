@@ -127,7 +127,7 @@ html, body {
   margin-right: 0.75rem;
   flex-shrink: 0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .utc-sidebar-toggle-btn:hover {
@@ -228,7 +228,7 @@ html, body {
   border-radius: 8px;
   font-size: 0.92rem;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .utc-nav-link i {
@@ -282,15 +282,14 @@ html, body {
   color: #FFFFFF !important;
   font-weight: 500;
   border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 114, 188, 0.2);
-  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-primary:hover, .btn-utc-primary:hover {
   background-color: var(--utc-blue-hover) !important;
   border-color: var(--utc-blue-hover) !important;
-  box-shadow: 0 4px 8px rgba(0, 114, 188, 0.3);
-  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
 .btn-utc-gold {
@@ -457,7 +456,6 @@ html, body {
 .utc-footer-badge:hover {
   border-color: var(--utc-accent);
   color: #FFFFFF;
-  transform: scale(1.04);
 }
 
 .utc-footer-badge-title {
@@ -666,13 +664,13 @@ html, body {
   border: 1px solid var(--utc-border-color);
   padding: 1.25rem 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   height: 100%;
 }
 
 .utc-kpi-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 114, 188, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
 }
 
 .utc-kpi-icon {
@@ -916,14 +914,13 @@ html, body {
   padding: 0.35rem 0.85rem;
   font-size: 0.82rem;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .quick-tag-btn:hover {
   background-color: rgba(0, 114, 188, 0.08);
   border-color: var(--utc-blue);
   color: var(--utc-blue);
-  transform: translateY(-1px);
 }
 
 .quick-tag-btn.active {
@@ -1040,14 +1037,58 @@ html, body {
 
 /* 3. Club Showcase Cards (Guest Landing) */
 .utc-club-showcase-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   background-color: #FFFFFF;
 }
 
 .utc-club-showcase-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(33, 23, 71, 0.12) !important;
-  border-color: rgba(0, 114, 188, 0.4) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+  border-color: rgba(0, 114, 188, 0.45) !important;
+}
+
+/* 7. Utility Classes (Replacing Inline Styles) */
+.utc-text-primary {
+  color: var(--utc-primary);
+}
+
+.utc-text-xs {
+  font-size: 0.75rem;
+}
+
+.utc-truncate-200 {
+  max-width: 200px;
+}
+
+.utc-line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 8. Polished UTC2 Excel Export & Drilldown Modal Header */
+.btn-utc-excel {
+  background-color: var(--utc-primary);
+  border: 1px solid var(--utc-accent);
+  color: #FFFFFF;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-utc-excel i {
+  color: var(--utc-accent);
+}
+
+.btn-utc-excel:hover,
+.btn-utc-excel:focus {
+  background-color: var(--utc-primary-light);
+  border-color: var(--utc-accent-hover);
+  color: #FFFFFF;
+}
+
+.utc-modal-header-brand {
+  background-color: var(--utc-primary);
+  color: #FFFFFF;
+  border-bottom: 2px solid var(--utc-accent);
 }
 
 /* 4. Guest Access Lock State (Public Search & Restricted Pages) */
@@ -1093,3 +1134,156 @@ html, body {
 
 
 
+
+/* =========================================================================
+   CERTIFICATE A4 LANDSCAPE & PRINT STYLES
+   ========================================================================= */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.certificate-sheet {
+    max-width: 1020px;
+    background: #FFFFFF;
+    padding: 18px;
+    border: 4px solid #211747;
+    box-shadow: 0 10px 30px rgba(33, 23, 71, 0.12);
+}
+
+.certificate-border {
+    border: 3px double #F7B928;
+    padding: 36px 48px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF7 100%);
+}
+
+.certificate-org {
+    color: #211747;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+}
+
+.certificate-school {
+    color: #0072BC;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+}
+
+.certificate-divider {
+    width: 120px;
+    height: 3px;
+    background: #F7B928;
+}
+
+.certificate-title {
+    color: #211747;
+    font-size: 2.35rem;
+    letter-spacing: 0.08em;
+}
+
+.certificate-subtitle {
+    color: #64748B;
+    font-size: 1rem;
+}
+
+.certificate-student-name {
+    color: #0072BC;
+    font-size: 1.85rem;
+    letter-spacing: 0.04em;
+}
+
+.certificate-meta {
+    color: #334155;
+    font-size: 0.98rem;
+}
+
+.certificate-body {
+    max-width: 780px;
+    color: #1E293B;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.certificate-details {
+    color: #211747;
+    font-size: 0.98rem;
+}
+
+.certificate-code {
+    color: #211747;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+
+    .no-print,
+    .utc-sidebar,
+    .utc-topbar,
+    footer {
+        display: none !important;
+    }
+
+    .utc-main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+
+    .certificate-sheet {
+        max-width: 100%;
+        box-shadow: none;
+        margin: 0;
+    }
+}
+
+.attendance-chevron {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.is-expanded .attendance-chevron {
+    transform: rotate(90deg);
+}
+
+.attendance-detail-collapse.collapsing {
+    transition: height 0.25s ease;
+}
+
+/* =========================================================================
+   NHÓM A UI/UX POLISH (Filter alignment, table action nowrap, spacing)
+   ========================================================================= */
+.card-body form .form-control,
+.card-body form .form-select,
+.card-body form .btn {
+    min-height: 38px;
+}
+
+.table th {
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.table td .btn-group-sm,
+.table td .btn-sm {
+    white-space: nowrap;
+}
+
+.announcement-poster-thumb {
+    max-height: 170px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.announcement-poster-full {
+    max-height: 460px;
+    object-fit: contain;
+}
+
+.announcement-content {
+    white-space: pre-line;
+    line-height: 1.7;
+}

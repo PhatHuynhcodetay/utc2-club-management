@@ -1,0 +1,74 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.CertificateViewModel
+@{
+    ViewData["Title"] = "Giấy Chứng Nhận Tham Gia Sự Kiện";
+    string timeRange = Model.NgayBatDau.Date == Model.NgayKetThuc.Date
+        ? $"Ngày {Model.NgayBatDau:dd/MM/yyyy}"
+        : $"Từ {Model.NgayBatDau:dd/MM/yyyy} đến {Model.NgayKetThuc:dd/MM/yyyy}";
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+        <a asp-controller="Attendance" asp-action="MyAttendance" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại Lịch sử điểm danh
+        </a>
+        <button type="button" id="btnPrintCertificate" class="btn btn-primary">
+            <i class="bi bi-printer me-1"></i>In / Lưu PDF
+        </button>
+    </div>
+
+    <div class="certificate-sheet mx-auto">
+        <div class="certificate-border text-center">
+            <div class="certificate-org text-uppercase fw-bold mb-1">
+                ĐOÀN TNCS HỒ CHÍ MINH – HỘI SINH VIÊN
+            </div>
+            <div class="certificate-school text-uppercase fw-semibold mb-3">
+                TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI PHÂN HIỆU TẠI TP. HỒ CHÍ MINH
+            </div>
+
+            <div class="certificate-divider mx-auto mb-3"></div>
+
+            <h1 class="certificate-title fw-bold mb-2">GIẤY CHỨNG NHẬN</h1>
+            <div class="certificate-subtitle fst-italic mb-4">Trân trọng chứng nhận sinh viên</div>
+
+            <div class="certificate-student-name fw-bold text-uppercase mb-2">@Model.HoTenSV</div>
+            <div class="certificate-meta mb-3">
+                MSSV: <strong>@Model.MaSV</strong>
+                @if (!string.IsNullOrWhiteSpace(Model.MaLop))
+                {
+                    <span class="mx-2">|</span><span>Lớp: <strong>@Model.MaLop</strong></span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Khoa))
+                {
+                    <span class="mx-2">|</span><span>Khoa: <strong>@Model.Khoa</strong></span>
+                }
+            </div>
+
+            <p class="certificate-body mx-auto mb-3">
+                Đã tích cực tham gia hoạt động <strong>@Model.TenHD</strong>
+                @if (!string.IsNullOrWhiteSpace(Model.OrganizingUnit))
+                {
+                    <span>do <strong>@Model.OrganizingUnit</strong> tổ chức</span>
+                }
+                với vai trò <strong>@Model.VaiTroThamGia</strong>.
+            </p>
+
+            <div class="certificate-details mb-4">
+                <span>Thời gian: <strong>@timeRange</strong></span>
+                <span class="mx-3">|</span>
+                <span>Chuyên cần: <strong>Đã tham gia @Model.SoBuoiCoMat/@Model.TongSoBuoi buổi</strong></span>
+            </div>
+
+            <div class="row align-items-end mt-4 pt-2">
+                <div class="col-6 text-start">
+                    <div class="small text-muted">Mã chứng nhận:</div>
+                    <div class="fw-bold certificate-code">@Model.CertificateCode</div>
+                </div>
+                <div class="col-6 text-end">
+                    <div class="fst-italic small mb-1">TP. Hồ Chí Minh, ngày @Model.NgayCap.Day tháng @Model.NgayCap.Month năm @Model.NgayCap.Year</div>
+                    <div class="fw-bold text-uppercase small">TM. BAN TỔ CHỨC</div>
+                    <div class="small text-muted mt-4">(Đã xác nhận điện tử trên hệ thống UTC2)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

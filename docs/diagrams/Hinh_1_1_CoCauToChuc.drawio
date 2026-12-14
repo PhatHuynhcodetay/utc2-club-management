@@ -1,0 +1,74 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T10:38:00.000Z" agent="Antigravity" version="24.7.17">
+  <diagram id="co-cau-to-chuc-utc2" name="Hình 1.1 - Cơ cấu tổ chức CLB UTC2">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <!-- Tầng 1: Cấp chủ quản cao nhất -->
+        <mxCell id="tier1" value="&lt;b&gt;Ban Thường vụ Đoàn Trường – Ban Thư ký Hội Sinh viên Phân hiệu (UTC2)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px; color: #E2E8F0;&quot;&gt;Ban hành quy chế, phê duyệt sự kiện lớn, phân bổ kinh phí, khen thưởng – kỷ luật cấp trường&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#211747;strokeColor=#211747;fontColor=#FFFFFF;fontSize=13;arcSize=10;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="640" height="90" as="geometry" />
+        </mxCell>
+        <!-- Tầng 2: Cấp quản lý trực tiếp -->
+        <mxCell id="tier2" value="&lt;b&gt;Cán bộ Phụ trách Chuyên trách&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px; color: #E2E8F0;&quot;&gt;Thẩm định kế hoạch hoạt động, giám sát sử dụng kinh phí, xác nhận báo cáo tổng kết&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0072BC;strokeColor=#0072BC;fontColor=#FFFFFF;fontSize=13;arcSize=10;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="420" y="190" width="560" height="85" as="geometry" />
+        </mxCell>
+        <!-- Tầng 3: Cấp điều hành đơn vị -->
+        <mxCell id="tier3" value="&lt;b&gt;Ban Chủ nhiệm CLB / Đội / Nhóm&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;01 Chủ nhiệm, Phó Chủ nhiệm, Trưởng ban, Ủy viên — Tiếp nhận thành viên, xếp lịch sinh hoạt tuần, đề xuất sự kiện, điểm danh, lập báo cáo&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7B928;strokeColor=#D99B08;fontColor=#1E293B;fontSize=13;arcSize=10;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="335" width="680" height="95" as="geometry" />
+        </mxCell>
+        <!-- Tầng 4: 4 Khối thực thi & tham gia -->
+        <mxCell id="tier4_1" value="&lt;b&gt;1. Khối Văn hóa – Nghệ thuật&lt;/b&gt;&lt;hr style=&quot;border-color:#CBD5E1;&quot;&gt;• CLB Giai Điệu Trẻ (GDT)&lt;br&gt;• CLB Guitar (GUITAR)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#0072BC;strokeWidth=2;fontColor=#1E293B;fontSize=12;align=left;verticalAlign=top;spacing=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="510" width="280" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="tier4_2" value="&lt;b&gt;2. Khối Tình nguyện – Xung kích&lt;/b&gt;&lt;hr style=&quot;border-color:#CBD5E1;&quot;&gt;• Đội Công tác Xã hội (CTXH)&lt;br&gt;• Đội Cộng tác viên (CTV)&lt;br&gt;• CLB Tình nguyện Handmade (HANDMADE)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#0072BC;strokeWidth=2;fontColor=#1E293B;fontSize=12;align=left;verticalAlign=top;spacing=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="390" y="510" width="290" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="tier4_3" value="&lt;b&gt;3. Khối Học thuật – Kỹ năng&lt;/b&gt;&lt;hr style=&quot;border-color:#CBD5E1;&quot;&gt;• CLB Sáng tạo Kỹ thuật (STKT)&lt;br&gt;• CLB Tiếng Anh (TA)&lt;br&gt;• CLB Kỹ năng (KYNANG)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#0072BC;strokeWidth=2;fontColor=#1E293B;fontSize=12;align=left;verticalAlign=top;spacing=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="710" y="510" width="290" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="tier4_4" value="&lt;b&gt;4. Khối Thể dục – Thể thao&lt;/b&gt;&lt;hr style=&quot;border-color:#CBD5E1;&quot;&gt;• CLB Thể thao (THETHAO)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#0072BC;strokeWidth=2;fontColor=#1E293B;fontSize=12;align=left;verticalAlign=top;spacing=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="510" width="280" height="145" as="geometry" />
+        </mxCell>
+        <!-- Đường nối -->
+        <mxCell id="edge_1_2" style="whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#211747;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="tier1" target="tier2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_2_3" style="whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0072BC;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="tier2" target="tier3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_3_4_1" style="whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="tier3" target="tier4_1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="470" />
+              <mxPoint x="220" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_3_4_2" style="whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="tier3" target="tier4_2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="470" />
+              <mxPoint x="535" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_3_4_3" style="whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="tier3" target="tier4_3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="470" />
+              <mxPoint x="855" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_3_4_4" style="whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="tier3" target="tier4_4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="470" />
+              <mxPoint x="1170" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

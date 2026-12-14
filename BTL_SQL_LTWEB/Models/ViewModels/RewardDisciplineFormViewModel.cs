@@ -6,7 +6,7 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
     /// <summary>
     /// ViewModel phục vụ form ban hành quyết định Khen thưởng / Kỷ luật mới
     /// </summary>
-    public class RewardDisciplineFormViewModel
+    public class RewardDisciplineFormViewModel : IValidatableObject
     {
         [Required(ErrorMessage = "Vui lòng nhập số quyết định")]
         [StringLength(50, ErrorMessage = "Số quyết định không vượt quá 50 ký tự")]
@@ -77,5 +77,13 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
         /// Danh sách câu lạc bộ nạp vào SelectList định dạng: "Mã CLB - Tên CLB"
         /// </summary>
         public List<SelectListItem> ClbList { get; set; } = new();
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (!TextValidationHelper.IsMeaningfulPhrase(LyDo, minWords: 2))
+            {
+                yield return new ValidationResult("Lý do / Nội dung quyết định phải có ít nhất 2 từ có nghĩa.", new[] { nameof(LyDo) });
+            }
+        }
     }
 }

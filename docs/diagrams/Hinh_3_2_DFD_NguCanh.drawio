@@ -1,0 +1,230 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17">
+  <diagram id="dfd-ngu-canh" name="Hinh 3.2 - DFD Muc Ngu Canh">
+    <mxGraphModel dx="1800" dy="1250" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1250" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 5 Khối chính -->
+        <mxCell id="p0" value="&lt;b&gt;0.0&lt;/b&gt;&lt;br&gt;&lt;b&gt;HỆ THỐNG QUẢN LÝ&lt;/b&gt;&lt;br&gt;&lt;b&gt;CLB - ĐỘI - NHÓM UTC2&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#0072BC;strokeWidth=2.5;fontColor=#211747;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="650" y="420" width="500" height="400" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_admin" value="&lt;b&gt;Admin Đoàn - Hội&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#211747;strokeWidth=2;fontColor=#211747;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="650" y="40" width="500" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_khach" value="&lt;b&gt;Khách tham quan&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#211747;strokeWidth=2;fontColor=#211747;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="710" y="1140" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_sv" value="&lt;b&gt;Sinh viên&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#211747;strokeWidth=2;fontColor=#211747;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="170" height="380" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_bcn" value="&lt;b&gt;Ban Chủ nhiệm CLB&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#211747;strokeWidth=2;fontColor=#211747;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="390" width="180" height="460" as="geometry" />
+        </mxCell>
+
+        <!-- A. Admin <-> 0.0 (9 mũi tên dọc thẳng đứng, y=100..420) -->
+        <mxCell id="a1" value="Thông tin đăng nhập &amp; Xác thực 2 lớp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.72" relative="1" as="geometry">
+            <mxPoint x="680" y="100" as="sourcePoint" />
+            <mxPoint x="680" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a2" value="Dữ liệu Cán bộ &amp; CLB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.44" relative="1" as="geometry">
+            <mxPoint x="735" y="100" as="sourcePoint" />
+            <mxPoint x="735" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3" value="Hồ sơ Sinh viên" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.16" relative="1" as="geometry">
+            <mxPoint x="790" y="100" as="sourcePoint" />
+            <mxPoint x="790" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a4" value="Lệnh phê duyệt Sự kiện" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="0.12" relative="1" as="geometry">
+            <mxPoint x="845" y="100" as="sourcePoint" />
+            <mxPoint x="845" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a5" value="Quyết định Khen thưởng – Kỷ luật" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="0.41" relative="1" as="geometry">
+            <mxPoint x="900" y="100" as="sourcePoint" />
+            <mxPoint x="900" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="a6" value="Phiên quản trị &amp; Quản lý TK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.41" relative="1" as="geometry">
+            <mxPoint x="965" y="420" as="sourcePoint" />
+            <mxPoint x="965" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a7" value="Danh sách CLB, Cán bộ, SV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.12" relative="1" as="geometry">
+            <mxPoint x="1020" y="420" as="sourcePoint" />
+            <mxPoint x="1020" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a8" value="Cảnh báo trùng lịch &amp; địa điểm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="0.16" relative="1" as="geometry">
+            <mxPoint x="1075" y="420" as="sourcePoint" />
+            <mxPoint x="1075" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a9" value="Dashboard KPI &amp; Báo cáo (A4/Excel)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="0.44" relative="1" as="geometry">
+            <mxPoint x="1130" y="420" as="sourcePoint" />
+            <mxPoint x="1130" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- B. BCN <-> 0.0 (9 mũi tên ngang thẳng hàng, x=1150..1590) -->
+        <mxCell id="b1" value="Thông tin đăng nhập BCN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1590" y="435" as="sourcePoint" />
+            <mxPoint x="1150" y="435" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b2" value="Cập nhật thông tin CLB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1590" y="481" as="sourcePoint" />
+            <mxPoint x="1150" y="481" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b3" value="Hồ sơ thành viên &amp; Bổ nhiệm chức vụ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1590" y="527" as="sourcePoint" />
+            <mxPoint x="1150" y="527" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b4" value="Lịch sinh hoạt &amp; Kế hoạch sự kiện" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1590" y="573" as="sourcePoint" />
+            <mxPoint x="1150" y="573" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b5" value="Dữ liệu điểm danh theo ngày" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1590" y="619" as="sourcePoint" />
+            <mxPoint x="1150" y="619" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="b6" value="Phiên BCN (theo MaCLB)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1150" y="665" as="sourcePoint" />
+            <mxPoint x="1590" y="665" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b7" value="Danh sách thành viên &amp; chức vụ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1150" y="711" as="sourcePoint" />
+            <mxPoint x="1590" y="711" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b8" value="Kết quả duyệt &amp; Tỷ lệ chuyên cần" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1150" y="757" as="sourcePoint" />
+            <mxPoint x="1590" y="757" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b9" value="Bảng vàng &amp; Báo cáo nội bộ CLB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1150" y="803" as="sourcePoint" />
+            <mxPoint x="1590" y="803" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- C. Sinh viên <-> 0.0 (7 mũi tên ngang thẳng hàng, x=210..650) -->
+        <mxCell id="s1" value="Thông tin đăng nhập &amp; Đổi mật khẩu" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="470" as="sourcePoint" />
+            <mxPoint x="650" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2" value="Yêu cầu tra cứu hồ sơ &amp; chuyên cần" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="520" as="sourcePoint" />
+            <mxPoint x="650" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3" value="Yêu cầu xuất Giấy chứng nhận" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="570" as="sourcePoint" />
+            <mxPoint x="650" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="s4" value="Phiên Sinh viên (theo MaSV)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="650" y="620" as="sourcePoint" />
+            <mxPoint x="210" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s5" value="Quá trình tham gia &amp; chức vụ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="650" y="670" as="sourcePoint" />
+            <mxPoint x="210" y="670" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s6" value="Lịch sử điểm danh &amp; Giấy chứng nhận" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="650" y="720" as="sourcePoint" />
+            <mxPoint x="210" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s7" value="Lịch sinh hoạt, sự kiện &amp; thành tích" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="650" y="770" as="sourcePoint" />
+            <mxPoint x="210" y="770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- D. Khách <-> 0.0 (6 mũi tên dọc thẳng đứng, y=820..1140) -->
+        <mxCell id="k1" value="Từ khóa tìm kiếm CLB / Sự kiện" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="0.44" relative="1" as="geometry">
+            <mxPoint x="745" y="1140" as="sourcePoint" />
+            <mxPoint x="745" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k2" value="Điều kiện lọc Lịch sinh hoạt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#0072BC;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="0.09" relative="1" as="geometry">
+            <mxPoint x="807" y="1140" as="sourcePoint" />
+            <mxPoint x="807" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="k3" value="Danh sách CLB tiêu biểu" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="0.25" relative="1" as="geometry">
+            <mxPoint x="870" y="820" as="sourcePoint" />
+            <mxPoint x="870" y="1140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k4" value="Lịch sinh hoạt chung toàn trường" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.03" relative="1" as="geometry">
+            <mxPoint x="932" y="820" as="sourcePoint" />
+            <mxPoint x="932" y="1140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k5" value="Sự kiện công khai (ẩn kinh phí)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.31" relative="1" as="geometry">
+            <mxPoint x="994" y="820" as="sourcePoint" />
+            <mxPoint x="994" y="1140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k6" value="Bảng vàng vinh danh (Cá nhân &amp; CLB)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;whiteSpace=nowrap;html=1;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#211747;strokeColor=#211747;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry x="-0.59" relative="1" as="geometry">
+            <mxPoint x="1056" y="820" as="sourcePoint" />
+            <mxPoint x="1056" y="1140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

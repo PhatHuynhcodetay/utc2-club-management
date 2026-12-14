@@ -215,6 +215,14 @@ namespace BTL_SQL_LTWEB.Controllers
             }
 
             // Kiểm tra thời gian logic
+            if (User.IsInRole("CHU_NHIEM") || model.TrangThai != "Đã hoàn thành")
+            {
+                if (model.NgayBatDau.Date < DateTime.Today)
+                {
+                    ModelState.AddModelError(nameof(model.NgayBatDau), "Ngày bắt đầu sự kiện không được nhỏ hơn ngày hiện tại.");
+                }
+            }
+
             if (model.NgayKetThuc < model.NgayBatDau)
             {
                 ModelState.AddModelError("NgayKetThuc", "Ngày kết thúc không được trước ngày bắt đầu sự kiện!");
@@ -225,6 +233,49 @@ namespace BTL_SQL_LTWEB.Controllers
                 if (!string.IsNullOrEmpty(conflictMsg))
                 {
                     ModelState.AddModelError(nameof(model.DiaDiem), conflictMsg);
+                }
+
+                int tongSoBuoi = (model.NgayKetThuc.Date - model.NgayBatDau.Date).Days + 1;
+                if (model.CapChungNhan)
+                {
+                    if (model.SoBuoiToiThieu.HasValue)
+                    {
+                        if (model.SoBuoiToiThieu.Value < 1 || model.SoBuoiToiThieu.Value > tongSoBuoi)
+                        {
+                            ModelState.AddModelError(nameof(model.SoBuoiToiThieu), $"Số buổi tối thiểu phải từ 1 đến {tongSoBuoi} (tổng số ngày diễn ra sự kiện).");
+                        }
+                    }
+                    else
+                    {
+                        model.SoBuoiToiThieu = tongSoBuoi;
+                    }
+                }
+                else
+                {
+                    model.SoBuoiToiThieu = null;
+                }
+            }
+
+            if (model.NgayKetThuc >= model.NgayBatDau)
+            {
+                int tongSoBuoi = (model.NgayKetThuc.Date - model.NgayBatDau.Date).Days + 1;
+                if (model.CapChungNhan)
+                {
+                    if (model.SoBuoiToiThieu.HasValue)
+                    {
+                        if (model.SoBuoiToiThieu.Value < 1 || model.SoBuoiToiThieu.Value > tongSoBuoi)
+                        {
+                            ModelState.AddModelError(nameof(model.SoBuoiToiThieu), $"Số buổi tối thiểu phải từ 1 đến {tongSoBuoi} (tổng số ngày diễn ra sự kiện).");
+                        }
+                    }
+                    else
+                    {
+                        model.SoBuoiToiThieu = tongSoBuoi;
+                    }
+                }
+                else
+                {
+                    model.SoBuoiToiThieu = null;
                 }
             }
 
@@ -245,12 +296,12 @@ namespace BTL_SQL_LTWEB.Controllers
                             MaHD, TenHD, LoaiHD, DiaDiem, 
                             NgayBatDau, NgayKetThuc, 
                             NganSachDuKien, NganSachThucTe, NguonKinhPhi, 
-                            TrangThai
+                            TrangThai, CapChungNhan, SoBuoiToiThieu
                         ) VALUES (
                             @MaHD, @TenHD, @LoaiHD, @DiaDiem, 
                             @NgayBatDau, @NgayKetThuc, 
                             @NganSachDuKien, @NganSachThucTe, @NguonKinhPhi, 
-                            @TrangThai
+                            @TrangThai, @CapChungNhan, @SoBuoiToiThieu
                         )";
 
                     await using (var cmdHd = conn.CreateCommand())
@@ -267,6 +318,8 @@ namespace BTL_SQL_LTWEB.Controllers
                         cmdHd.Parameters.Add(new SqlParameter("@NganSachThucTe", DBNull.Value));
                         cmdHd.Parameters.Add(new SqlParameter("@NguonKinhPhi", (object?)model.NguonKinhPhi?.Trim() ?? DBNull.Value));
                         cmdHd.Parameters.Add(new SqlParameter("@TrangThai", "Chờ duyệt"));
+                        cmdHd.Parameters.Add(new SqlParameter("@CapChungNhan", model.CapChungNhan));
+                        cmdHd.Parameters.Add(new SqlParameter("@SoBuoiToiThieu", (object?)model.SoBuoiToiThieu ?? DBNull.Value));
                         await cmdHd.ExecuteNonQueryAsync();
                     }
 
@@ -344,6 +397,7 @@ namespace BTL_SQL_LTWEB.Controllers
                         hd.NgayBatDau, hd.NgayKetThuc, 
                         hd.NganSachDuKien, hd.NganSachThucTe, hd.NguonKinhPhi, 
                         hd.TrangThai, hd.MaCBDuyet, hd.NgayDuyet,
+                        hd.CapChungNhan, hd.SoBuoiToiThieu,
                         cb.HoTen AS TenCBDuyet
                     FROM HOAT_DONG hd
                     LEFT JOIN CAN_BO cb ON hd.MaCBDuyet = cb.MaCB
@@ -373,7 +427,9 @@ namespace BTL_SQL_LTWEB.Controllers
                     TrangThai = row["TrangThai"].ToString()!,
                     MaCBDuyet = row["MaCBDuyet"] != DBNull.Value ? row["MaCBDuyet"].ToString() : null,
                     TenCBDuyet = row["TenCBDuyet"] != DBNull.Value ? row["TenCBDuyet"].ToString() : null,
-                    NgayDuyet = row["NgayDuyet"] != DBNull.Value ? Convert.ToDateTime(row["NgayDuyet"]) : null
+                    NgayDuyet = row["NgayDuyet"] != DBNull.Value ? Convert.ToDateTime(row["NgayDuyet"]) : null,
+                    CapChungNhan = row["CapChungNhan"] == DBNull.Value || Convert.ToBoolean(row["CapChungNhan"]),
+                    SoBuoiToiThieu = row["SoBuoiToiThieu"] != DBNull.Value ? Convert.ToInt32(row["SoBuoiToiThieu"]) : null
                 };
 
                 // Lấy đơn vị chủ trì và phối hợp từ TO_CHUC
@@ -474,6 +530,11 @@ namespace BTL_SQL_LTWEB.Controllers
             else
             {
                 // 1. Kiểm tra ràng buộc thời gian khi chưa duyệt hoặc bị từ chối
+                if ((existingTrangThai == "Chờ duyệt" || existingTrangThai == "Sắp diễn ra") && model.NgayBatDau.Date < DateTime.Today)
+                {
+                    ModelState.AddModelError(nameof(model.NgayBatDau), "Ngày bắt đầu sự kiện không được nhỏ hơn ngày hiện tại.");
+                }
+
                 if (model.NgayKetThuc < model.NgayBatDau)
                 {
                     ModelState.AddModelError("NgayKetThuc", "Ngày kết thúc không được trước ngày bắt đầu sự kiện!");
@@ -504,6 +565,29 @@ namespace BTL_SQL_LTWEB.Controllers
                 }
             }
 
+            if (model.NgayKetThuc >= model.NgayBatDau)
+            {
+                int tongSoBuoi = (model.NgayKetThuc.Date - model.NgayBatDau.Date).Days + 1;
+                if (model.CapChungNhan)
+                {
+                    if (model.SoBuoiToiThieu.HasValue)
+                    {
+                        if (model.SoBuoiToiThieu.Value < 1 || model.SoBuoiToiThieu.Value > tongSoBuoi)
+                        {
+                            ModelState.AddModelError(nameof(model.SoBuoiToiThieu), $"Số buổi tối thiểu phải từ 1 đến {tongSoBuoi} (tổng số ngày diễn ra sự kiện).");
+                        }
+                    }
+                    else
+                    {
+                        model.SoBuoiToiThieu = tongSoBuoi;
+                    }
+                }
+                else
+                {
+                    model.SoBuoiToiThieu = null;
+                }
+            }
+
             if (!ModelState.IsValid)
             {
                 model.TrangThai = existingTrangThai;
@@ -530,6 +614,8 @@ namespace BTL_SQL_LTWEB.Controllers
                             NganSachThucTe = @NganSachThucTe,
                             NguonKinhPhi = @NguonKinhPhi,
                             TrangThai = @TrangThai,
+                            CapChungNhan = @CapChungNhan,
+                            SoBuoiToiThieu = @SoBuoiToiThieu,
                             MaCBDuyet = CASE WHEN @ResetApproval = 1 THEN NULL ELSE MaCBDuyet END,
                             NgayDuyet = CASE WHEN @ResetApproval = 1 THEN NULL ELSE NgayDuyet END
                         WHERE MaHD = @MaHD";
@@ -548,6 +634,8 @@ namespace BTL_SQL_LTWEB.Controllers
                         cmdUpdate.Parameters.Add(new SqlParameter("@NganSachThucTe", (object?)model.NganSachThucTe ?? DBNull.Value));
                         cmdUpdate.Parameters.Add(new SqlParameter("@NguonKinhPhi", (object?)model.NguonKinhPhi?.Trim() ?? DBNull.Value));
                         cmdUpdate.Parameters.Add(new SqlParameter("@TrangThai", model.TrangThai ?? "Chờ duyệt"));
+                        cmdUpdate.Parameters.Add(new SqlParameter("@CapChungNhan", model.CapChungNhan));
+                        cmdUpdate.Parameters.Add(new SqlParameter("@SoBuoiToiThieu", (object?)model.SoBuoiToiThieu ?? DBNull.Value));
                         cmdUpdate.Parameters.Add(new SqlParameter("@ResetApproval", resetApproval ? 1 : 0));
                         await cmdUpdate.ExecuteNonQueryAsync();
                     }
@@ -858,24 +946,27 @@ namespace BTL_SQL_LTWEB.Controllers
                     });
                 }
 
-                const string attSql = @"
-                    SELECT dd.MaSV, sv.HoTenSV, sv.MaLop, dd.NgayDiemDanh, dd.VaiTroSuKien, dd.TrangThaiDiemDanh
-                    FROM DIEM_DANH dd
-                    JOIN SINH_VIEN sv ON dd.MaSV = sv.MaSV
-                    WHERE dd.MaHD = @MaHD
-                    ORDER BY sv.HoTenSV";
-                var attDt = await _dbHelper.ExecuteQueryAsync(attSql, new[] { new SqlParameter("@MaHD", id.Trim()) });
-                foreach (DataRow attRow in attDt.Rows)
+                if (isAdminOrChuNhiem)
                 {
-                    viewModel.AttendanceList.Add(new ActivityDetailsAttendanceViewModel
+                    const string attSql = @"
+                        SELECT dd.MaSV, sv.HoTenSV, sv.MaLop, dd.NgayDiemDanh, dd.VaiTroSuKien, dd.TrangThaiDiemDanh
+                        FROM DIEM_DANH dd
+                        JOIN SINH_VIEN sv ON dd.MaSV = sv.MaSV
+                        WHERE dd.MaHD = @MaHD
+                        ORDER BY sv.HoTenSV";
+                    var attDt = await _dbHelper.ExecuteQueryAsync(attSql, new[] { new SqlParameter("@MaHD", id.Trim()) });
+                    foreach (DataRow attRow in attDt.Rows)
                     {
-                        MaSV = attRow["MaSV"].ToString()!,
-                        HoTenSV = attRow["HoTenSV"].ToString()!,
-                        MaLop = attRow["MaLop"] != DBNull.Value ? attRow["MaLop"].ToString() : null,
-                        NgayDiemDanh = attRow["NgayDiemDanh"] != DBNull.Value ? Convert.ToDateTime(attRow["NgayDiemDanh"]) : null,
-                        VaiTroSuKien = attRow["VaiTroSuKien"] != DBNull.Value ? attRow["VaiTroSuKien"].ToString() : null,
-                        TrangThaiDiemDanh = attRow["TrangThaiDiemDanh"] != DBNull.Value ? attRow["TrangThaiDiemDanh"].ToString() : null
-                    });
+                        viewModel.AttendanceList.Add(new ActivityDetailsAttendanceViewModel
+                        {
+                            MaSV = attRow["MaSV"].ToString()!,
+                            HoTenSV = attRow["HoTenSV"].ToString()!,
+                            MaLop = attRow["MaLop"] != DBNull.Value ? attRow["MaLop"].ToString() : null,
+                            NgayDiemDanh = attRow["NgayDiemDanh"] != DBNull.Value ? Convert.ToDateTime(attRow["NgayDiemDanh"]) : null,
+                            VaiTroSuKien = attRow["VaiTroSuKien"] != DBNull.Value ? attRow["VaiTroSuKien"].ToString() : null,
+                            TrangThaiDiemDanh = attRow["TrangThaiDiemDanh"] != DBNull.Value ? attRow["TrangThaiDiemDanh"].ToString() : null
+                        });
+                    }
                 }
 
                 return View(viewModel);

@@ -164,7 +164,7 @@
                                 <i class="bi bi-people-fill text-primary me-2"></i>Chọn Đối tượng Thụ hưởng (Ràng buộc XOR)
                             </label>
                             <p class="text-muted small mb-3">
-                                Theo quy tắc cơ sở dữ liệu (<code>CK_DoiTuongKhenThuong</code>): Một quyết định chỉ được áp dụng cho <strong>Cá nhân sinh viên</strong> hoặc <strong>Tập thể CLB</strong>.
+                                Theo quy tắc hệ thống: Một quyết định chỉ được áp dụng cho <strong>Cá nhân sinh viên</strong> hoặc <strong>Tập thể CLB</strong>.
                             </p>
 
                             <!-- 2 Radio Buttons chuyển đổi đối tượng -->
@@ -212,15 +212,20 @@
                                     </label>
                                     <select id="selectDisciplineClub"
                                             asp-for="MaCLBKyluat"
-                                            class="form-select">
-                                        <option value="">-- Không áp dụng vào CLB cụ thể --</option>
+                                            class="form-select"
+                                            disabled>
+                                        <option value="">-- Vui lòng chọn sinh viên trước để tải danh sách CLB --</option>
                                     </select>
                                     <div id="disciplineClubEmptyNotice" class="form-text text-warning-emphasis small d-none">
                                         Sinh viên này hiện chưa tham gia CLB / Đội / Nhóm nào.
                                     </div>
+                                    <div id="disciplineClubAllWarning" class="alert alert-danger py-2 px-3 small mt-2 mb-0 d-none">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                        Cảnh báo: Thao tác kỷ luật này sẽ áp dụng đồng loạt cho toàn bộ CLB sinh viên đang tham gia.
+                                    </div>
                                     <span asp-validation-for="MaCLBKyluat" class="text-danger small d-block"></span>
                                     <div class="form-text text-danger-emphasis small">
-                                        Nếu hình thức/lý do có "Buộc thôi sinh hoạt" / "Buộc rời" / "Khai trừ", hệ thống tự động gọi <code>sp_CapNhatRoiCLB</code>; nếu "Đình chỉ", hệ thống đóng chức vụ và chuyển trạng thái tham gia sang Tạm nghỉ.
+                                        Nếu hình thức/lý do có "Buộc thôi sinh hoạt" / "Buộc rời" / "Khai trừ", hệ thống tự động cập nhật trạng thái rời CLB; nếu "Đình chỉ", hệ thống đóng chức vụ và chuyển trạng thái tham gia sang Tạm nghỉ.
                                     </div>
                                 </div>
                             </div>

@@ -24,6 +24,7 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
         public int TongSoCLB { get; set; }
         public int LuotThanhVien { get; set; }
         public int SinhVienThucTe { get; set; }
+        public int SoSinhVienDaCLB { get; set; }
         public int TongThanhVien { get => LuotThanhVien; set => LuotThanhVien = value; }
         public int TongSuKien { get; set; }
         public decimal TongKinhPhiGiaiNgan { get; set; }
@@ -38,6 +39,9 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
         // Danh sách nhanh Admin
         public List<DashboardEventItemViewModel> UpcomingEvents { get; set; } = new();
         public List<DashboardScheduleItemViewModel> TodaySchedules { get; set; } = new();
+
+        // Thông báo mới từ CLB (Khách & Sinh viên)
+        public List<AnnouncementItemViewModel> RecentAnnouncements { get; set; } = new();
 
         // =====================================================================
         // 2. DỮ LIỆU DÀNH CHO BAN CHỦ NHIỆM CLB (Role: CHU_NHIEM)

@@ -313,3 +313,45 @@
         </div>
     </div>
 </div>
+
+<!-- KHỐI THÔNG BÁO MỚI TỪ CÁC CLB - ĐỘI - NHÓM -->
+@if (Model.RecentAnnouncements != null && Model.RecentAnnouncements.Count > 0)
+{
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="m-0 fw-bold text-primary">
+                <i class="bi bi-megaphone-fill me-2 text-warning"></i>Thông Báo Mới Từ Các CLB – Đội – Nhóm
+            </h6>
+            <a asp-controller="Announcement" asp-action="Index" class="small fw-semibold text-decoration-none">
+                Xem tất cả bảng tin →
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                @foreach (var item in Model.RecentAnnouncements)
+                {
+                    <div class="col-md-6">
+                        <a asp-controller="Announcement" asp-action="Details" asp-route-id="@item.MaTB" class="card h-100 border text-decoration-none text-dark shadow-sm-hover">
+                            <div class="card-body p-3">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@item.LoaiThongBao</span>
+                                    <span class="badge bg-light text-dark border">@item.TenCLB</span>
+                                    <span class="small text-muted ms-auto">@item.NgayDang.ToString("dd/MM/yyyy")</span>
+                                </div>
+                                <div class="fw-bold mb-1">@item.TieuDe</div>
+                                @if (!string.IsNullOrWhiteSpace(item.ThoiGianDienRa))
+                                {
+                                    <div class="small text-muted"><i class="bi bi-clock me-1"></i>@item.ThoiGianDienRa</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.LoiIchThamDu))
+                                {
+                                    <div class="small text-success text-truncate"><i class="bi bi-gift me-1"></i>@item.LoiIchThamDu</div>
+                                }
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,75 @@
+@model List<BTL_SQL_LTWEB.Models.ViewModels.AnnouncementItemViewModel>
+@{
+    ViewData["Title"] = "Quản lý Thông báo CLB";
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h3 fw-bold text-primary mb-1">Quản Lý Thông Báo CLB</h2>
+            <p class="text-muted small mb-0">Đăng tải, ghim tin và cập nhật thông báo tuyển thành viên, sự kiện hoặc tạm ngưng sinh hoạt.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Đăng thông báo mới
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model.Count == 0)
+            {
+                <div class="p-5 text-center text-muted">Chưa có thông báo nào.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary text-uppercase small">
+                            <tr>
+                                <th class="ps-3">Tiêu đề</th>
+                                <th>Đơn vị</th>
+                                <th>Chuyên mục</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày đăng</th>
+                                <th class="pe-3 text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3">
+                                        @if (item.GhimTin)
+                                        {
+                                            <span class="badge bg-warning text-dark me-1">Ghim</span>
+                                        }
+                                        <a asp-action="Details" asp-route-id="@item.MaTB" class="fw-semibold text-decoration-none">@item.TieuDe</a>
+                                    </td>
+                                    <td class="small">@item.TenCLB</td>
+                                    <td><span class="badge bg-primary-subtle text-primary">@item.LoaiThongBao</span></td>
+                                    <td>
+                                        <span class="badge @(item.HienThi ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
+                                            @(item.HienThi ? "Hiển thị" : "Đang ẩn")
+                                        </span>
+                                    </td>
+                                    <td class="small text-nowrap">@item.NgayDang.ToString("dd/MM/yyyy")</td>
+                                    <td class="pe-3 text-end text-nowrap">
+                                        <a asp-action="Edit" asp-route-id="@item.MaTB" class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.MaTB" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa thông báo này?');">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

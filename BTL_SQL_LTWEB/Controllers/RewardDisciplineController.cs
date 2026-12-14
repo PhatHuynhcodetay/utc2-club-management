@@ -23,15 +23,25 @@ namespace BTL_SQL_LTWEB.Controllers
         }
 
         // GET: RewardDiscipline
-        public async Task<IActionResult> Index(string? loaiQuyetDinh, string? loaiDoiTuong, string? searchTerm)
+        public async Task<IActionResult> Index(string? tab, string? loaiQuyetDinh, string? loaiDoiTuong, string? searchTerm, int page = 1, int pageSize = 10)
         {
-            bool isManager = User.IsInRole("ADMIN") || User.IsInRole("CHU_NHIEM");
+            bool isAdmin = User.IsInRole("ADMIN");
+            bool isChuNhiem = !isAdmin && User.IsInRole("CHU_NHIEM");
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 5, 50);
+
+            string activeTab = isChuNhiem
+                ? (tab == "toan-truong" ? "toan-truong" : "noi-bo")
+                : (!isAdmin ? (tab == "tap-the" ? "tap-the" : "ca-nhan") : string.Empty);
 
             var viewModel = new RewardDisciplineListViewModel
             {
-                LoaiQuyetDinh = isManager ? loaiQuyetDinh?.Trim() : "Khen thưởng",
+                Tab = activeTab,
+                LoaiQuyetDinh = isAdmin || (isChuNhiem && activeTab == "noi-bo") ? loaiQuyetDinh?.Trim() : "Khen thưởng",
                 LoaiDoiTuong = loaiDoiTuong?.Trim(),
-                SearchTerm = searchTerm?.Trim()
+                SearchTerm = searchTerm?.Trim(),
+                Page = page,
+                PageSize = pageSize
             };
 
             try
@@ -56,25 +66,92 @@ namespace BTL_SQL_LTWEB.Controllers
 
                 var parameters = new List<SqlParameter>();
 
-                if (!isManager)
+                if (isAdmin)
                 {
-                    // Đối với Khách tham quan và Sinh viên: CHỈ lấy các quyết định khen thưởng dành cho CÁ NHÂN SINH VIÊN
-                    // Loại bỏ hoàn toàn các quyết định Kỷ luật và khen thưởng Tập thể CLB
-                    sql += " AND kt.LoaiQuyetDinh = N'Khen thưởng' AND kt.MaSV IS NOT NULL";
-                }
-                else if (!string.IsNullOrWhiteSpace(viewModel.LoaiQuyetDinh) && viewModel.LoaiQuyetDinh != "Tất cả")
-                {
-                    sql += " AND kt.LoaiQuyetDinh = @LoaiQuyetDinh";
-                    parameters.Add(new SqlParameter("@LoaiQuyetDinh", viewModel.LoaiQuyetDinh));
-                }
+                    if (!string.IsNullOrWhiteSpace(viewModel.LoaiQuyetDinh) && viewModel.LoaiQuyetDinh != "Tất cả")
+                    {
+                        sql += " AND kt.LoaiQuyetDinh = @LoaiQuyetDinh";
+                        parameters.Add(new SqlParameter("@LoaiQuyetDinh", viewModel.LoaiQuyetDinh));
+                    }
 
-                if (viewModel.LoaiDoiTuong == "CaNhan")
-                {
-                    sql += " AND kt.MaSV IS NOT NULL";
+                    if (viewModel.LoaiDoiTuong == "CaNhan")
+                    {
+                        sql += " AND kt.MaSV IS NOT NULL";
+                    }
+                    else if (viewModel.LoaiDoiTuong == "TapThe")
+                    {
+                        sql += " AND kt.MaCLB IS NOT NULL";
+                    }
                 }
-                else if (viewModel.LoaiDoiTuong == "TapThe")
+                else if (isChuNhiem)
                 {
-                    sql += " AND kt.MaCLB IS NOT NULL";
+                    string scopedMaClb = User.FindFirst("MaCLB")?.Value?.Trim() ?? "__NONE__";
+                    viewModel.ScopedMaCLB = scopedMaClb;
+
+                    const string kpiSql = @"
+                        SELECT
+                            SUM(CASE WHEN kt.LoaiQuyetDinh = N'Khen thưởng' AND (kt.MaCLB = @ScopedMaCLB OR tg.MaSV IS NOT NULL) THEN 1 ELSE 0 END) AS InternalReward,
+                            SUM(CASE WHEN kt.LoaiQuyetDinh = N'Kỷ luật' AND (kt.MaCLB = @ScopedMaCLB OR tg.MaSV IS NOT NULL) THEN 1 ELSE 0 END) AS InternalDiscipline,
+                            SUM(CASE WHEN (kt.MaCLB = @ScopedMaCLB OR tg.MaSV IS NOT NULL) THEN 1 ELSE 0 END) AS InternalTotal,
+                            SUM(CASE WHEN kt.LoaiQuyetDinh = N'Khen thưởng' THEN 1 ELSE 0 END) AS SchoolReward
+                        FROM KHEN_THUONG_KY_LUAT kt
+                        LEFT JOIN (
+                            SELECT DISTINCT MaSV
+                            FROM THAM_GIA
+                            WHERE MaCLB = @ScopedMaCLB
+                        ) tg ON kt.MaSV = tg.MaSV";
+                    var kpiDt = await _dbHelper.ExecuteQueryAsync(kpiSql, new[] { new SqlParameter("@ScopedMaCLB", scopedMaClb) });
+                    if (kpiDt.Rows.Count > 0)
+                    {
+                        var kr = kpiDt.Rows[0];
+                        viewModel.InternalRewardCount = kr["InternalReward"] != DBNull.Value ? Convert.ToInt32(kr["InternalReward"]) : 0;
+                        viewModel.InternalDisciplineCount = kr["InternalDiscipline"] != DBNull.Value ? Convert.ToInt32(kr["InternalDiscipline"]) : 0;
+                        viewModel.InternalTotalCount = kr["InternalTotal"] != DBNull.Value ? Convert.ToInt32(kr["InternalTotal"]) : 0;
+                        viewModel.SchoolRewardCount = kr["SchoolReward"] != DBNull.Value ? Convert.ToInt32(kr["SchoolReward"]) : 0;
+                    }
+
+                    if (activeTab == "noi-bo")
+                    {
+                        sql += " AND (kt.MaCLB = @ScopedMaCLB OR EXISTS (SELECT 1 FROM THAM_GIA tg WHERE tg.MaSV = kt.MaSV AND tg.MaCLB = @ScopedMaCLB))";
+                        parameters.Add(new SqlParameter("@ScopedMaCLB", scopedMaClb));
+
+                        if (!string.IsNullOrWhiteSpace(viewModel.LoaiQuyetDinh) && viewModel.LoaiQuyetDinh != "Tất cả")
+                        {
+                            sql += " AND kt.LoaiQuyetDinh = @LoaiQuyetDinh";
+                            parameters.Add(new SqlParameter("@LoaiQuyetDinh", viewModel.LoaiQuyetDinh));
+                        }
+                    }
+                    else
+                    {
+                        sql += " AND kt.LoaiQuyetDinh = N'Khen thưởng'";
+                    }
+
+                    if (viewModel.LoaiDoiTuong == "CaNhan")
+                    {
+                        sql += " AND kt.MaSV IS NOT NULL";
+                    }
+                    else if (viewModel.LoaiDoiTuong == "TapThe")
+                    {
+                        sql += " AND kt.MaCLB IS NOT NULL";
+                    }
+                }
+                else
+                {
+                    const string publicCountSql = @"
+                        SELECT
+                            SUM(CASE WHEN LoaiQuyetDinh = N'Khen thưởng' AND MaSV IS NOT NULL THEN 1 ELSE 0 END) AS IndividualCount,
+                            SUM(CASE WHEN LoaiQuyetDinh = N'Khen thưởng' AND MaCLB IS NOT NULL THEN 1 ELSE 0 END) AS ClubCount
+                        FROM KHEN_THUONG_KY_LUAT";
+                    var cntDt = await _dbHelper.ExecuteQueryAsync(publicCountSql);
+                    if (cntDt.Rows.Count > 0)
+                    {
+                        viewModel.IndividualCount = cntDt.Rows[0]["IndividualCount"] != DBNull.Value ? Convert.ToInt32(cntDt.Rows[0]["IndividualCount"]) : 0;
+                        viewModel.ClubCount = cntDt.Rows[0]["ClubCount"] != DBNull.Value ? Convert.ToInt32(cntDt.Rows[0]["ClubCount"]) : 0;
+                    }
+
+                    sql += activeTab == "tap-the"
+                        ? " AND kt.LoaiQuyetDinh = N'Khen thưởng' AND kt.MaCLB IS NOT NULL"
+                        : " AND kt.LoaiQuyetDinh = N'Khen thưởng' AND kt.MaSV IS NOT NULL";
                 }
 
                 if (!string.IsNullOrWhiteSpace(viewModel.SearchTerm))
@@ -97,9 +174,10 @@ namespace BTL_SQL_LTWEB.Controllers
 
                 var dt = await _dbHelper.ExecuteQueryAsync(sql, parameters.Count > 0 ? parameters.ToArray() : null);
 
+                var allItems = new List<RewardDisciplineItemViewModel>();
                 foreach (DataRow row in dt.Rows)
                 {
-                    viewModel.DanhSachQuyetDinh.Add(new RewardDisciplineItemViewModel
+                    allItems.Add(new RewardDisciplineItemViewModel
                     {
                         SoQuyetDinh = row["SoQuyetDinh"].ToString()!,
                         NgayCap = Convert.ToDateTime(row["NgayCap"]),
@@ -113,6 +191,20 @@ namespace BTL_SQL_LTWEB.Controllers
                         TenCLB = row["TenCLB"] != DBNull.Value ? row["TenCLB"].ToString() : null,
                         LyDo = row["LyDo"] != DBNull.Value ? row["LyDo"].ToString() : ""
                     });
+                }
+
+                viewModel.TotalItems = allItems.Count;
+                if (!isAdmin && !isChuNhiem)
+                {
+                    if (viewModel.Page > viewModel.TotalPages) viewModel.Page = viewModel.TotalPages;
+                    viewModel.DanhSachQuyetDinh = allItems
+                        .Skip((viewModel.Page - 1) * viewModel.PageSize)
+                        .Take(viewModel.PageSize)
+                        .ToList();
+                }
+                else
+                {
+                    viewModel.DanhSachQuyetDinh = allItems;
                 }
             }
             catch (DatabaseException ex)

@@ -1,16 +1,16 @@
 @model BTL_SQL_LTWEB.Models.ViewModels.SinhVienListViewModel
 
 @{
-    ViewData["Title"] = "Quản lý Sinh viên";
+    ViewData["Title"] = "Danh Mục Hồ Sơ Sinh Viên";
 }
 
 <!-- TIÊU ĐỀ TRANG VÀ NÚT TÁC VỤ -->
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <h3 class="fw-bold mb-1" style="color: var(--utc-primary);">
-            <i class="bi bi-mortarboard-fill me-2" style="color: var(--utc-accent);"></i>Hồ Sơ Sinh Viên & Đoàn Viên
-        </h3>
-        <p class="text-muted small mb-0">Quản lý cơ sở dữ liệu sinh viên UTC2 tham gia các tổ chức Câu lạc bộ, Đội, Nhóm</p>
+        <h2 class="h3 fw-bold mb-1" style="color: var(--utc-primary);">
+            <i class="bi bi-mortarboard-fill me-2" style="color: var(--utc-accent);"></i>Danh Mục Hồ Sơ Sinh Viên
+        </h2>
+        <p class="text-muted small mb-0">Quản lý thông tin định danh gốc của sinh viên UTC2 trên toàn hệ thống</p>
     </div>
     @if (User.IsInRole("ADMIN"))
     {

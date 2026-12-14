@@ -12,10 +12,8 @@
 <!-- TIÊU ĐỀ TRANG VÀ NÚT THÊM MỚI -->
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <h3 class="fw-bold mb-1" style="color: var(--utc-primary);">
-            <i class="bi bi-people-fill me-2" style="color: var(--utc-accent);"></i>Hệ Thống CLB - Đội - Nhóm UTC2
-        </h3>
-        <p class="text-muted small mb-0">Theo dõi quy mô thành viên, kế hoạch hoạt động và kinh phí từ view CSDL <code>v_ThongKeTongQuanCLB</code></p>
+        <h3 class="fw-bold mb-1 utc-text-primary">Hệ Thống CLB - Đội - Nhóm UTC2</h3>
+        <p class="text-muted small mb-0">Theo dõi quy mô thành viên, kế hoạch hoạt động và kinh phí của các Câu lạc bộ, Đội, Nhóm</p>
     </div>
     @if (isAdmin)
     {
@@ -67,6 +65,7 @@
                 <div>
                     <div class="text-muted small fw-semibold text-uppercase">Sự Kiện Đã Tổ Chức</div>
                     <h4 class="fw-bold mb-0 text-info">@Model.TongSoHoatDong</h4>
+                    <div class="text-muted small">(Trong đó có @Model.SoSuKienDongToChuc sự kiện đồng tổ chức)</div>
                 </div>
             </div>
         </div>

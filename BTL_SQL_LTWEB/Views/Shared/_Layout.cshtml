@@ -158,14 +158,14 @@
                         <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" ? "active" : "")" 
                            asp-controller="Student" asp-action="Index">
                             <i class="bi bi-mortarboard-fill"></i>
-                            <span>Hồ sơ Sinh viên</span>
+                            <span>Danh mục Sinh viên</span>
                         </a>
                     </li>
                     <li class="utc-nav-item">
                         <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ClubMember" ? "active" : "")" 
                            asp-controller="ClubMember" asp-action="Index">
                             <i class="bi bi-person-lines-fill"></i>
-                            <span>Thành viên chi tiết</span>
+                            <span>Thành viên &amp; Chức vụ CLB</span>
                         </a>
                     </li>
                 }
@@ -178,6 +178,13 @@
                            asp-controller="Student" asp-action="Details" asp-route-id="@targetMaSv">
                             <i class="bi bi-person-vcard-fill"></i>
                             <span>Hồ sơ cá nhân của tôi</span>
+                        </a>
+                    </li>
+                    <li class="utc-nav-item">
+                        <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" && ViewContext.RouteData.Values["action"]?.ToString() == "MyAttendance" ? "active" : "")" 
+                           asp-controller="Attendance" asp-action="MyAttendance">
+                            <i class="bi bi-clipboard2-check-fill"></i>
+                            <span>Lịch sử điểm danh</span>
                         </a>
                     </li>
                 }
@@ -200,6 +207,14 @@
                         </a>
                     </li>
                 }
+
+                <li class="utc-nav-item">
+                    <a class="utc-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Announcement" ? "active" : "")" 
+                       asp-controller="Announcement" asp-action="@(isManager ? "Manage" : "Index")">
+                        <i class="bi bi-megaphone-fill"></i>
+                        <span>@(isManager ? "Quản lý Thông báo" : "Bảng tin CLB")</span>
+                    </a>
+                </li>
 
                 <li class="utc-nav-category">@(isManager ? "THI ĐUA & BÁO CÁO" : "VINH DANH & THÀNH TÍCH")</li>
                 <li class="utc-nav-item">

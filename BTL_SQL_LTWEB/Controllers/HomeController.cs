@@ -112,6 +112,55 @@ namespace BTL_SQL_LTWEB.Controllers
                 TempData["ErrorMessage"] = "Đã xảy ra lỗi khi tải dữ liệu trang chủ. Vui lòng liên hệ quản trị viên.";
             }
 
+            if (viewModel.CurrentPortalRole == "GUEST" || viewModel.CurrentPortalRole == "SINH_VIEN")
+            {
+                try
+                {
+                    string? maSv = User.FindFirst("MaSV")?.Value?.Trim();
+                    string annSql = viewModel.CurrentPortalRole == "SINH_VIEN" && !string.IsNullOrWhiteSpace(maSv)
+                        ? @"SELECT TOP 4 tb.MaTB, tb.MaCLB, ISNULL(clb.TenCLB, N'Đoàn – Hội UTC2') AS TenCLB,
+                                   tb.LoaiThongBao, tb.TieuDe, tb.ThoiGianDienRa, tb.LoiIchThamDu, tb.GhimTin, tb.NgayDang
+                            FROM THONG_BAO_CLB tb
+                            LEFT JOIN CLB_DOI_NHOM clb ON tb.MaCLB = clb.MaCLB
+                            WHERE tb.HienThi = 1
+                            ORDER BY CASE WHEN EXISTS (
+                                SELECT 1 FROM THAM_GIA tg
+                                WHERE tg.MaSV = @MaSV AND tg.MaCLB = tb.MaCLB AND tg.TrangThaiHoatDong = N'Đang tham gia'
+                            ) THEN 0 ELSE 1 END, tb.GhimTin DESC, tb.NgayDang DESC"
+                        : @"SELECT TOP 4 tb.MaTB, tb.MaCLB, ISNULL(clb.TenCLB, N'Đoàn – Hội UTC2') AS TenCLB,
+                                   tb.LoaiThongBao, tb.TieuDe, tb.ThoiGianDienRa, tb.LoiIchThamDu, tb.GhimTin, tb.NgayDang
+                            FROM THONG_BAO_CLB tb
+                            LEFT JOIN CLB_DOI_NHOM clb ON tb.MaCLB = clb.MaCLB
+                            WHERE tb.HienThi = 1
+                            ORDER BY tb.GhimTin DESC, tb.NgayDang DESC";
+
+                    var annParams = viewModel.CurrentPortalRole == "SINH_VIEN" && !string.IsNullOrWhiteSpace(maSv)
+                        ? new[] { new SqlParameter("@MaSV", maSv) }
+                        : null;
+
+                    var annDt = await _dbHelper.ExecuteQueryAsync(annSql, annParams);
+                    foreach (DataRow r in annDt.Rows)
+                    {
+                        viewModel.RecentAnnouncements.Add(new AnnouncementItemViewModel
+                        {
+                            MaTB = Convert.ToInt32(r["MaTB"]),
+                            MaCLB = r["MaCLB"] != DBNull.Value ? r["MaCLB"].ToString() : null,
+                            TenCLB = r["TenCLB"].ToString()!,
+                            LoaiThongBao = r["LoaiThongBao"].ToString()!,
+                            TieuDe = r["TieuDe"].ToString()!,
+                            ThoiGianDienRa = r["ThoiGianDienRa"] != DBNull.Value ? r["ThoiGianDienRa"].ToString() : null,
+                            LoiIchThamDu = r["LoiIchThamDu"] != DBNull.Value ? r["LoiIchThamDu"].ToString() : null,
+                            GhimTin = Convert.ToBoolean(r["GhimTin"]),
+                            NgayDang = Convert.ToDateTime(r["NgayDang"])
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Không thể tải thông báo mới cho Dashboard.");
+                }
+            }
+
             return View(viewModel);
         }
 
@@ -137,7 +186,10 @@ namespace BTL_SQL_LTWEB.Controllers
             string memberStatsQuery = @"
                 SELECT 
                     COUNT(*) AS LuotThanhVien,
-                    COUNT(DISTINCT MaSV) AS SinhVienThucTe
+                    COUNT(DISTINCT MaSV) AS SinhVienThucTe,
+                    (SELECT COUNT(*) FROM (
+                        SELECT MaSV FROM THAM_GIA WHERE TrangThaiHoatDong = N'Đang tham gia' GROUP BY MaSV HAVING COUNT(*) >= 2
+                    ) multi) AS SoSinhVienDaCLB
                 FROM THAM_GIA 
                 WHERE TrangThaiHoatDong = N'Đang tham gia'";
             var dtMemberStats = await _dbHelper.ExecuteQueryAsync(memberStatsQuery);
@@ -145,6 +197,7 @@ namespace BTL_SQL_LTWEB.Controllers
             {
                 vm.LuotThanhVien = Convert.ToInt32(dtMemberStats.Rows[0]["LuotThanhVien"]);
                 vm.SinhVienThucTe = Convert.ToInt32(dtMemberStats.Rows[0]["SinhVienThucTe"]);
+                vm.SoSinhVienDaCLB = Convert.ToInt32(dtMemberStats.Rows[0]["SoSinhVienDaCLB"]);
             }
 
             // 1.3 Tổng số sự kiện trong kỳ (tính trực tiếp từ HOAT_DONG với TrangThai = N'Đã hoàn thành')

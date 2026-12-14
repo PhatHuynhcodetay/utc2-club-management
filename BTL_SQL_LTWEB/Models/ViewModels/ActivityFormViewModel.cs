@@ -6,7 +6,7 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
     /// <summary>
     /// ViewModel phục vụ tạo mới hoặc cập nhật kế hoạch hoạt động sự kiện
     /// </summary>
-    public class ActivityFormViewModel
+    public class ActivityFormViewModel : IValidatableObject
     {
         [Required(ErrorMessage = "Vui lòng nhập mã hoạt động")]
         [StringLength(15, ErrorMessage = "Mã hoạt động không vượt quá 15 ký tự")]
@@ -71,6 +71,13 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
         [Display(Name = "Ngày phê duyệt")]
         public DateTime? NgayDuyet { get; set; }
 
+        [Display(Name = "Cấp giấy chứng nhận tham gia (tính điểm rèn luyện)")]
+        public bool CapChungNhan { get; set; } = true;
+
+        [Display(Name = "Số buổi có mặt tối thiểu")]
+        [Range(1, 365, ErrorMessage = "Số buổi tối thiểu phải từ 1 trở lên")]
+        public int? SoBuoiToiThieu { get; set; }
+
         public List<SelectListItem> ClubList { get; set; } = new();
 
         public List<SelectListItem> TypeList { get; set; } = new()
@@ -84,6 +91,24 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
             new SelectListItem { Value = "Gây quỹ", Text = "Gây quỹ thiện nguyện" },
             new SelectListItem { Value = "Khác", Text = "Khác" }
         };
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (!TextValidationHelper.IsMeaningfulPhrase(TenHD, minWords: 2))
+            {
+                yield return new ValidationResult("Tên hoạt động phải có ít nhất 2 từ có nghĩa.", new[] { nameof(TenHD) });
+            }
+
+            if (!string.IsNullOrWhiteSpace(DiaDiem) && !TextValidationHelper.IsValidLocation(DiaDiem))
+            {
+                yield return new ValidationResult("Địa điểm phải từ 4 ký tự trở lên, có chữ cái và không chứa chuỗi gõ phím vô nghĩa.", new[] { nameof(DiaDiem) });
+            }
+
+            if (!string.IsNullOrWhiteSpace(NguonKinhPhi) && !TextValidationHelper.IsMeaningfulPhrase(NguonKinhPhi, minWords: 2))
+            {
+                yield return new ValidationResult("Nguồn kinh phí nếu nhập phải có ít nhất 2 từ có nghĩa.", new[] { nameof(NguonKinhPhi) });
+            }
+        }
 
         public List<SelectListItem> StatusList { get; set; } = new()
         {

@@ -128,7 +128,7 @@ namespace BTL_SQL_LTWEB.Controllers
             string? username = User.Identity?.Name?.Trim();
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(adminPassword))
             {
-                TempData["ErrorMessage"] = "Vui lòng nhập mật khẩu Admin để xác thực.";
+                TempData["AdminAuthError"] = "Vui lòng nhập mật khẩu Admin để xác thực.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -146,7 +146,7 @@ namespace BTL_SQL_LTWEB.Controllers
                 var (isValid, _) = _passwordService.VerifyPassword(username, storedHash, adminPassword);
                 if (!isValid)
                 {
-                    TempData["ErrorMessage"] = "Mật khẩu Admin không chính xác. Không thể mở khóa chế độ quản trị nhạy cảm.";
+                    TempData["AdminAuthError"] = "Mật khẩu Admin không chính xác. Vui lòng thử lại.";
                     return RedirectToAction(nameof(Index));
                 }
 

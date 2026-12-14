@@ -74,6 +74,29 @@ namespace BTL_SQL_LTWEB.Controllers
                         TongKinhPhiThucTe = (isManager && row["TongKinhPhiThucTe"] != DBNull.Value) ? Convert.ToDecimal(row["TongKinhPhiThucTe"]) : 0
                     });
                 }
+
+                // Đồng bộ 2 thẻ KPI tổng (Sự kiện đã tổ chức & Kinh phí thực tế) trực tiếp từ HOAT_DONG
+                const string kpiTotalSql = @"
+                    SELECT
+                        COUNT(*) AS TongSuKien,
+                        ISNULL(SUM(NganSachThucTe), 0) AS TongKinhPhi,
+                        (SELECT COUNT(*) FROM (
+                            SELECT tc.MaHD
+                            FROM TO_CHUC tc
+                            JOIN HOAT_DONG h ON tc.MaHD = h.MaHD
+                            WHERE h.TrangThai = N'Đã hoàn thành'
+                            GROUP BY tc.MaHD
+                            HAVING COUNT(*) >= 2
+                        ) co) AS SoSuKienDongToChuc
+                    FROM HOAT_DONG
+                    WHERE TrangThai = N'Đã hoàn thành'";
+                var kpiDt = await _dbHelper.ExecuteQueryAsync(kpiTotalSql);
+                if (kpiDt.Rows.Count > 0)
+                {
+                    viewModel.TongSuKienThucTe = Convert.ToInt32(kpiDt.Rows[0]["TongSuKien"]);
+                    viewModel.TongKinhPhiThucTeToanTruong = isManager ? Convert.ToDecimal(kpiDt.Rows[0]["TongKinhPhi"]) : 0;
+                    viewModel.SoSuKienDongToChuc = Convert.ToInt32(kpiDt.Rows[0]["SoSuKienDongToChuc"]);
+                }
             }
             catch (DatabaseException ex)
             {

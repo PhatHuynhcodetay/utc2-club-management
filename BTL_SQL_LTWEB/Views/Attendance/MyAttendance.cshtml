@@ -1,0 +1,231 @@
+@model BTL_SQL_LTWEB.Models.ViewModels.MyAttendanceViewModel
+@{
+    ViewData["Title"] = "Lịch sử Điểm danh của tôi";
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold text-primary mb-1">Lịch Sử Điểm Danh Sự Kiện Cá Nhân</h4>
+            <p class="text-muted small mb-0">Theo dõi chuyên cần theo từng hoạt động và tải Giấy chứng nhận tham gia (MSSV: <strong>@Model.MaSV</strong>).</p>
+        </div>
+    </div>
+
+    <!-- 4 thẻ KPI chuyên cần -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold mb-1">Tổng lượt điểm danh</div>
+                    <div class="fs-3 fw-bold text-primary">@Model.TotalRecords</div>
+                    <div class="small text-muted">Tỷ lệ chuyên cần: <strong>@Model.AttendanceRate%</strong></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold mb-1">Có mặt</div>
+                    <div class="fs-3 fw-bold text-success">@Model.PresentCount</div>
+                    <div class="small text-muted">Tham gia đầy đủ</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold mb-1">Có phép</div>
+                    <div class="fs-3 fw-bold text-warning">@Model.ExcusedCount</div>
+                    <div class="small text-muted">Đã báo vắng hợp lệ</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold mb-1">Vắng mặt</div>
+                    <div class="fs-3 fw-bold text-danger">@Model.AbsentCount</div>
+                    <div class="small text-muted">Không tham gia</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thanh lọc -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" asp-controller="Attendance" asp-action="MyAttendance" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label for="keyword" class="form-label small fw-semibold">Tìm kiếm hoạt động</label>
+                    <input type="text" id="keyword" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Nhập mã hoặc tên hoạt động..." />
+                </div>
+                <div class="col-md-4">
+                    <label for="statusFilter" class="form-label small fw-semibold">Trạng thái điểm danh</label>
+                    <select id="statusFilter" name="statusFilter" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="Có mặt" selected="@(Model.StatusFilter == "Có mặt")">Có mặt</option>
+                        <option value="Có phép" selected="@(Model.StatusFilter == "Có phép")">Có phép</option>
+                        <option value="Vắng mặt" selected="@(Model.StatusFilter == "Vắng mặt")">Vắng mặt</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    <a asp-controller="Attendance" asp-action="MyAttendance" class="btn btn-outline-secondary">Đặt lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng gom nhóm 1 sự kiện / 1 dòng -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="m-0 fw-bold text-primary">Danh sách hoạt động đã tham gia (@Model.Events.Count sự kiện)</h6>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Events.Count == 0)
+            {
+                <div class="p-5 text-center text-muted">
+                    <i class="bi bi-calendar-x fs-1 d-block mb-2 opacity-50"></i>
+                    <div class="fw-semibold mb-1">Chưa có lượt điểm danh nào phù hợp</div>
+                    <div class="small">Bạn chưa có dữ liệu điểm danh hoặc không tìm thấy hoạt động khớp với bộ lọc hiện tại.</div>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary text-uppercase small">
+                            <tr>
+                                <th class="ps-3">Mã HĐ</th>
+                                <th>Tên hoạt động &amp; Đơn vị tổ chức</th>
+                                <th>Thời gian tổ chức</th>
+                                <th>Tiến độ chuyên cần</th>
+                                <th>Điều kiện Chứng nhận</th>
+                                <th class="pe-3 text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ev in Model.Events)
+                            {
+                                string collapseId = $"collapse-{ev.MaHD}";
+                                string timeRange = ev.NgayBatDau.Date == ev.NgayKetThuc.Date
+                                    ? ev.NgayBatDau.ToString("dd/MM/yyyy")
+                                    : $"{ev.NgayBatDau:dd/MM/yyyy} – {ev.NgayKetThuc:dd/MM/yyyy}";
+
+                                <tr class="@(ev.AutoExpand ? "is-expanded" : "")">
+                                    <td class="ps-3 text-nowrap">
+                                        <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold text-dark" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(ev.AutoExpand ? "true" : "false")" aria-controls="@collapseId">
+                                            <i class="bi bi-chevron-right me-1 small text-muted attendance-chevron"></i>@ev.MaHD
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Activity" asp-action="Details" asp-route-id="@ev.MaHD" class="fw-semibold text-decoration-none">
+                                            @ev.TenHD
+                                        </a>
+                                        <div class="small text-muted">@(string.IsNullOrWhiteSpace(ev.OrganizingUnit) ? "—" : ev.OrganizingUnit)</div>
+                                    </td>
+                                    <td class="small text-nowrap">
+                                        <div>@timeRange</div>
+                                        <div class="text-muted">(@ev.TongSoBuoi buổi)</div>
+                                    </td>
+                                    <td class="small">
+                                        <div class="fw-semibold text-dark">@ev.SoBuoiCoMat / @ev.TongSoBuoi buổi có mặt</div>
+                                        @if (ev.SoBuoiCoPhep > 0 || ev.SoBuoiVangMat > 0)
+                                        {
+                                            <div class="text-muted">
+                                                @if (ev.SoBuoiCoPhep > 0)
+                                                {
+                                                    <span class="me-2">Có phép: @ev.SoBuoiCoPhep</span>
+                                                }
+                                                @if (ev.SoBuoiVangMat > 0)
+                                                {
+                                                    <span class="text-danger">Vắng: @ev.SoBuoiVangMat</span>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!ev.CapChungNhan)
+                                        {
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Không cấp chứng nhận</span>
+                                        }
+                                        else if (ev.TrangThaiHoatDong != "Đã hoàn thành")
+                                        {
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle">Chờ sự kiện hoàn thành</span>
+                                        }
+                                        else if (ev.IsEligibleForCertificate)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Đủ điều kiện (≥ @ev.SoBuoiYeuCau buổi)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Chưa đủ (cần ≥ @ev.SoBuoiYeuCau buổi)</span>
+                                        }
+                                    </td>
+                                    <td class="pe-3 text-end text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(ev.AutoExpand ? "true" : "false")" aria-controls="@collapseId">
+                                            Chi tiết buổi
+                                        </button>
+                                        @if (ev.IsEligibleForCertificate)
+                                        {
+                                            <a asp-controller="Attendance" asp-action="Certificate" asp-route-id="@ev.MaHD" class="btn btn-sm btn-warning text-dark fw-semibold">
+                                                <i class="bi bi-award me-1"></i>In Chứng nhận
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                                                <i class="bi bi-award me-1"></i>In Chứng nhận
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" class="p-0 border-0">
+                                        <div class="collapse attendance-detail-collapse @(ev.AutoExpand ? "show" : "")" id="@collapseId">
+                                            <div class="attendance-detail-inner bg-light p-3">
+                                        <div class="small fw-semibold text-secondary mb-2">Chi tiết điểm danh từng ngày (@ev.MaHD):</div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered bg-white mb-0">
+                                                <thead class="table-light small">
+                                                    <tr>
+                                                        <th>Ngày điểm danh</th>
+                                                        <th>Thứ trong tuần</th>
+                                                        <th>Vai trò sự kiện</th>
+                                                        <th>Trạng thái</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var day in ev.Days)
+                                                    {
+                                                        string dayBadge = day.TrangThaiDiemDanh switch
+                                                        {
+                                                            "Có mặt" => "bg-success-subtle text-success border border-success-subtle",
+                                                            "Có phép" => "bg-warning-subtle text-warning border border-warning-subtle",
+                                                            "Vắng mặt" => "bg-danger-subtle text-danger border border-danger-subtle",
+                                                            _ => "bg-secondary-subtle text-secondary border border-secondary-subtle"
+                                                        };
+                                                        <tr>
+                                                            <td class="small fw-semibold">@day.NgayDiemDanh.ToString("dd/MM/yyyy")</td>
+                                                            <td class="small text-muted">@day.ThuTrongTuan</td>
+                                                            <td class="small">@(string.IsNullOrWhiteSpace(day.VaiTroSuKien) ? "Thành viên tham gia" : day.VaiTroSuKien)</td>
+                                                            <td><span class="badge @dayBadge">@day.TrangThaiDiemDanh</span></td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

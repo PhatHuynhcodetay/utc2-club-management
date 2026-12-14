@@ -53,10 +53,26 @@ namespace BTL_SQL_LTWEB.Models.ViewModels
         // Danh sách quyết định
         public List<RewardDisciplineItemViewModel> DanhSachQuyetDinh { get; set; } = new();
 
-        // Bộ lọc tìm kiếm
+        // Bộ lọc tìm kiếm & phân tab / phân trang
+        public string Tab { get; set; } = string.Empty;
         public string? LoaiQuyetDinh { get; set; }
         public string? LoaiDoiTuong { get; set; }
         public string? SearchTerm { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
+        public int TotalItems { get; set; }
+        public int TotalPages => PageSize > 0 ? Math.Max(1, (int)Math.Ceiling((double)TotalItems / PageSize)) : 1;
+
+        // Thống kê Khách / Sinh viên
+        public int IndividualCount { get; set; }
+        public int ClubCount { get; set; }
+
+        // Thống kê Ban Chủ nhiệm (CHU_NHIEM)
+        public string? ScopedMaCLB { get; set; }
+        public int InternalRewardCount { get; set; }
+        public int InternalDisciplineCount { get; set; }
+        public int InternalTotalCount { get; set; }
+        public int SchoolRewardCount { get; set; }
 
         // Thống kê nhanh
         public int TongSo => DanhSachQuyetDinh.Count;

@@ -95,14 +95,19 @@
                             </label>
                             <select asp-for="TrangThai" class="form-select form-select-sm">
                                 <option value="">-- Tất cả --</option>
-                                <option value="UPCOMING_PENDING">Sắp diễn ra & Chờ duyệt</option>
-                                <option value="Chờ duyệt">Chờ duyệt</option>
-                                <option value="Đã duyệt">Đã duyệt</option>
-                                <option value="Từ chối">Từ chối</option>
-                                <option value="Sắp diễn ra">Sắp diễn ra</option>
-                                <option value="Đang diễn ra">Đang diễn ra</option>
-                                <option value="Đã hoàn thành">Đã hoàn thành</option>
-                                <option value="Đã hủy">Đã hủy</option>
+                                <optgroup label="Lọc nhanh theo tiến độ">
+                                    <option value="UPCOMING_PENDING">Sắp diễn ra &amp; Chờ duyệt (Đang xử lý)</option>
+                                </optgroup>
+                                <optgroup label="Theo vòng đời sự kiện">
+                                    <option value="Chờ duyệt">Chờ duyệt</option>
+                                    <option value="Sắp diễn ra">Sắp diễn ra</option>
+                                    <option value="Đang diễn ra">Đang diễn ra</option>
+                                    <option value="Đã hoàn thành">Đã hoàn thành</option>
+                                </optgroup>
+                                <optgroup label="Trạng thái dừng / không duyệt">
+                                    <option value="Từ chối">Từ chối</option>
+                                    <option value="Đã hủy">Đã hủy</option>
+                                </optgroup>
                             </select>
                         </div>
 
@@ -126,7 +131,7 @@
                     @if (Model.TuNgay.HasValue && Model.DenNgay.HasValue)
                     {
                         <div class="mt-2 text-primary small">
-                            <i class="bi bi-info-circle me-1"></i>Đang áp dụng Table-Valued Function <code>fn_DanhSachHoatDongTrongKhoang(@Model.TuNgay.Value.ToString("dd/MM/yyyy"), @Model.DenNgay.Value.ToString("dd/MM/yyyy"))</code>
+                            <i class="bi bi-info-circle me-1"></i>Đang lọc danh sách hoạt động trong khoảng từ @Model.TuNgay.Value.ToString("dd/MM/yyyy") đến @Model.DenNgay.Value.ToString("dd/MM/yyyy")
                         </div>
                     }
                 </form>
@@ -260,39 +265,39 @@
                                         </span>
                                         @if (canManage && !string.IsNullOrEmpty(item.CanBoDuyet))
                                         {
-                                            <div class="text-muted" style="font-size: 0.75rem;" title="Người duyệt: @item.CanBoDuyet">
+                                            <div class="text-muted utc-text-xs" title="Người duyệt: @item.CanBoDuyet">
                                                 Duyệt: @item.CanBoDuyet
                                             </div>
                                         }
                                     </td>
                                     <td class="text-end pe-3">
-                                        <div class="btn-group btn-group-sm">
-                                            <a asp-action="Details" asp-route-id="@item.MaHD" class="btn btn-outline-info" title="Xem chi tiết hoạt động">
-                                                <i class="bi bi-eye"></i>
+                                        <div class="d-inline-flex align-items-center gap-1 flex-wrap justify-content-end">
+                                            <a asp-action="Details" asp-route-id="@item.MaHD" class="btn btn-outline-info btn-sm" title="Xem chi tiết hoạt động">
+                                                <i class="bi bi-eye me-1"></i>Chi tiết
                                             </a>
                                             @if (canManage)
                                             {
-                                                <a asp-action="Edit" asp-route-id="@item.MaHD" class="btn btn-outline-primary" title="Cập nhật kế hoạch / Quyết toán kinh phí">
-                                                    <i class="bi bi-pencil-square"></i>
+                                                <a asp-action="Edit" asp-route-id="@item.MaHD" class="btn btn-outline-primary btn-sm" title="Cập nhật kế hoạch / Quyết toán kinh phí">
+                                                    <i class="bi bi-pencil-square me-1"></i>Sửa
                                                 </a>
                                             }
                                             @if (isAdmin && item.TrangThai == "Chờ duyệt")
                                             {
                                                 <button type="button" 
-                                                        class="btn btn-outline-success btn-approve-action"
+                                                        class="btn btn-outline-success btn-sm btn-approve-action"
                                                         data-bs-toggle="modal" 
                                                         data-bs-target="#approveModal"
                                                         data-mahd="@item.MaHD"
                                                         data-tenhd="@item.TenHD"
                                                         data-kinhphi="@(item.NganSachDuKien ?? 0)"
                                                         title="Phê duyệt sự kiện">
-                                                    <i class="bi bi-check2-circle"></i>
+                                                    <i class="bi bi-check2-circle me-1"></i>Duyệt
                                                 </button>
                                             }
                                             @if (isAdmin && (item.TrangThai == "Chờ duyệt" || item.TrangThai == "Đã hủy") && item.SoLuotCoMat == 0)
                                             {
                                                 <button type="button"
-                                                        class="btn btn-outline-danger btn-delete-activity"
+                                                        class="btn btn-outline-danger btn-sm ms-1 btn-delete-activity"
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#deleteActivityModal"
                                                         data-mahd="@item.MaHD"

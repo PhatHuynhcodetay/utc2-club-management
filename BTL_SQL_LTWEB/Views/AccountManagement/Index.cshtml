@@ -8,11 +8,9 @@
 <div class="container-fluid px-0">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800 fw-bold">
-                <i class="bi bi-shield-lock-fill text-primary me-2"></i>Quản Lý Tài Khoản Hệ Thống
-            </h1>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">Quản Lý Tài Khoản Hệ Thống</h1>
             <p class="text-muted small mb-0 mt-1">
-                Theo dõi tài khoản phân quyền, trạng thái đổi mật khẩu mặc định và hỗ trợ đặt lại mật khẩu cho người dùng.
+                Quản lý tài khoản phân quyền, trạng thái mật khẩu mặc định và đặt lại mật khẩu người dùng UTC2.
             </p>
         </div>
     </div>
@@ -150,11 +148,20 @@
                         </div>
                     </div>
                     <div class="col-12 col-sm-7 col-lg-4">
+                        @{
+                            string? adminAuthError = TempData["AdminAuthError"] as string;
+                        }
                         <input type="password"
+                               id="adminPasswordInput"
                                name="adminPassword"
-                               class="form-control form-control-sm"
+                               class="form-control form-control-sm @(string.IsNullOrEmpty(adminAuthError) ? "" : "is-invalid")"
                                placeholder="Nhập mật khẩu Admin đang đăng nhập..."
+                               data-has-auth-error="@(!string.IsNullOrEmpty(adminAuthError) ? "true" : "false")"
                                required />
+                        @if (!string.IsNullOrEmpty(adminAuthError))
+                        {
+                            <div class="invalid-feedback d-block">@adminAuthError</div>
+                        }
                     </div>
                     <div class="col-12 col-sm-5 col-lg-3">
                         <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
@@ -311,7 +318,7 @@
                                         else
                                         {
                                             <button type="button"
-                                                    class="btn btn-outline-warning btn-sm fw-semibold btn-reset-account-pw"
+                                                    class="btn btn-outline-danger btn-sm fw-semibold btn-reset-account-pw"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#resetPasswordModal"
                                                     data-username="@item.TenDangNhap"

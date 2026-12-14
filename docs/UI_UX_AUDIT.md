@@ -84,3 +84,12 @@
 4. **Kiểm tra Responsive (Desktop >= 1280px & Mobile <= 576px, mốc 375px iPhone SE)**:
    - Bấm nút 3 gạch `#sidebarToggle` trên desktop để bật/tắt `sidebar-collapsed`; trên mobile (`< 992px`) kiểm tra `#sidebar` trượt mượt (`sidebar-open`, `z-index: 1045`) kèm `#sidebarOverlay` (`z-index: 1040`) và tự dọn dẹp khi `window.resize`.
    - Tại mốc `375px`: ẩn `.utc-sub-title`, thu gọn `.utc-main-title` (`0.95rem`, `text-overflow: ellipsis`), kiểm tra không phát sinh thanh cuộn ngang ở Topbar, thẻ KPI, bộ lọc và `<canvas>` Chart.js.
+
+### Cập nhật 2026-12-08
+- [x] Ẩn `Danh Sách Điểm Danh Tham Gia` trên `/Activity/Details/{id}` đối với Khách và `SINH_VIEN`.
+- [x] Bổ sung `/Attendance/MyAttendance` cho `SINH_VIEN` & `CHU_NHIEM` kèm menu `Lịch sử điểm danh` trong `_Layout.cshtml`.
+- [x] Gỡ bỏ toàn bộ ghi chú kỹ thuật lộ tên đối tượng SQL (`fn_`, `sp_`, `TRG_`) khỏi `Views/`.
+- [x] Bổ sung `CapChungNhan`, `SoBuoiToiThieu` vào `HOAT_DONG` và form Tạo/Sửa hoạt động.
+- [x] Nâng cấp `/Attendance/MyAttendance` theo dạng gom nhóm 1 sự kiện / 1 dòng có xổ chi tiết từng ngày.
+- [x] Tạo trang mẫu Giấy chứng nhận điện tử `/Attendance/Certificate/{id}` chuẩn in A4 Landscape.
+- [x] Tối ưu hóa phân quyền và bố cục `/RewardDiscipline` theo 3 vai trò (`ADMIN`, `CHU_NHIEM`, `Khách/SINH_VIEN`).

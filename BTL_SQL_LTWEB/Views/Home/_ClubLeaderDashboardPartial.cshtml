@@ -224,12 +224,26 @@
                                             }
                                         </td>
                                         <td class="text-end pe-3">
-                                            <a asp-controller="Attendance" asp-action="Index" asp-route-maHD="@act.MaHD" 
-                                               class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1 shadow-sm"
-                                               title="Điểm danh thành viên tham gia">
-                                                <i class="bi bi-check2-circle"></i>
-                                                <span>Điểm danh</span>
-                                            </a>
+                                            @if (act.NgayBatDau.Date > DateTime.Today)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                                                        disabled
+                                                        title="Sự kiện bắt đầu từ @act.NgayBatDau.ToString("dd/MM/yyyy")">
+                                                    <i class="bi bi-clock"></i>
+                                                    <span>Chưa đến ngày</span>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                bool isOngoingToday = act.NgayBatDau.Date <= DateTime.Today && act.NgayKetThuc.Date >= DateTime.Today;
+                                                <a asp-controller="Attendance" asp-action="Index" asp-route-maHoatDong="@act.MaHD" 
+                                                   class="btn btn-sm @(isOngoingToday ? "btn-success" : "btn-outline-success") d-inline-flex align-items-center gap-1 shadow-sm"
+                                                   title="Điểm danh thành viên tham gia">
+                                                    <i class="bi bi-check2-circle"></i>
+                                                    <span>Điểm danh</span>
+                                                </a>
+                                            }
                                         </td>
                                     </tr>
                                 }
