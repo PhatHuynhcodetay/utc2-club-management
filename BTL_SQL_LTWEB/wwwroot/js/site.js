@@ -1336,3 +1336,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+
+// Bật/tắt hiển thị mật khẩu trên trang Đăng nhập
+document.addEventListener('DOMContentLoaded', function () {
+    const toggleBtn = document.getElementById('toggleLoginPassword');
+    const pwdInput = document.getElementById('MatKhau');
+    if (toggleBtn && pwdInput) {
+        toggleBtn.addEventListener('click', function () {
+            const isPwd = pwdInput.getAttribute('type') === 'password';
+            pwdInput.setAttribute('type', isPwd ? 'text' : 'password');
+            const icon = toggleBtn.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isPwd);
+                icon.classList.toggle('bi-eye-slash', isPwd);
+            }
+        });
+    }
+});

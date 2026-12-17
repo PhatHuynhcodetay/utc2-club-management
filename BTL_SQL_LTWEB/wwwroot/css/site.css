@@ -1287,3 +1287,11 @@ html, body {
     white-space: pre-line;
     line-height: 1.7;
 }
+
+/* Bố cục trang Đăng nhập không có Sidebar: căn giữa toàn màn hình & footer full-width */
+.layout-no-sidebar main,
+.layout-no-sidebar .utc-main-content,
+.layout-no-sidebar footer {
+    margin-left: 0 !important;
+    width: 100% !important;
+}

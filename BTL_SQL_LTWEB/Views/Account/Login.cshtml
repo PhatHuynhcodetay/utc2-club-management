@@ -4,24 +4,24 @@
     ViewData["Title"] = "Đăng nhập Hệ thống";
 }
 
-<div class="row justify-content-center py-4">
+<div class="row justify-content-center py-2">
     <div class="col-12 col-md-8 col-lg-5">
         <div class="card utc-card border-0 shadow">
-            <div class="card-header utc-login-header text-white text-center py-4">
+            <div class="card-header utc-login-header text-white text-center py-3">
                 <div class="utc-login-icon mx-auto mb-2">
                     <i class="bi bi-shield-lock-fill fs-3"></i>
                 </div>
                 <h4 class="fw-bold mb-1">ĐĂNG NHẬP HỆ THỐNG UTC2</h4>
-                <p class="small text-white-50 mb-0">Phân quyền 3 Portal Quản lý CLB / Đội / Nhóm</p>
+                <p class="small text-white-50 mb-0">Hệ thống 4 Portal • Cổng xác thực Quản trị &amp; Sinh viên</p>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body p-3 p-md-4">
                 <form asp-action="Login" method="post" id="loginForm">
                     @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="ReturnUrl" />
 
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
 
-                    <div class="mb-3">
+                    <div class="mb-2">
                         <label asp-for="TenDangNhap" class="form-label fw-semibold small text-secondary"></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-person-fill text-primary"></i></span>
@@ -30,13 +30,21 @@
                         <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
                     </div>
 
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <label asp-for="MatKhau" class="form-label fw-semibold small text-secondary"></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-key-fill text-primary"></i></span>
                             <input asp-for="MatKhau" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+                            <button type="button" id="toggleLoginPassword" class="btn btn-outline-secondary" title="Hiển thị / Ẩn mật khẩu">
+                                <i class="bi bi-eye"></i>
+                            </button>
                         </div>
                         <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small text-secondary"></label>
                     </div>
 
                     <button type="submit" class="btn btn-utc-navy w-100 py-2 fw-semibold">
@@ -50,13 +58,13 @@
                     var bcnAccounts = Model.DemoAccounts.Where(a => a.VaiTro == "CHU_NHIEM").ToList();
                     var svAccounts = Model.DemoAccounts.Where(a => a.VaiTro == "SINH_VIEN").ToList();
 
-                    <hr class="my-4" />
+                    <hr class="my-3" />
 
                     <div class="small text-muted fw-semibold mb-2">
                         <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Hỗ trợ Demo: Chọn nhanh tài khoản
                     </div>
                     <select id="demoAccountSelect" class="form-select form-select-sm mb-2">
-                        <option value="">-- Chọn tài khoản mẫu để tự động điền --</option>
+                        <option value="">Chọn tài khoản mẫu để kiểm thử nhanh...</option>
                         @if (adminAccounts.Any())
                         {
                             <optgroup label="Quản trị cấp Trường (Admin Đoàn - Hội)">
@@ -86,7 +94,7 @@
                         }
                     </select>
                     <button type="button" id="btnAutoFillLogin" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
-                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Tự động điền &amp; Đăng nhập
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Đăng nhập nhanh tài khoản mẫu
                     </button>
                 }
             </div>
